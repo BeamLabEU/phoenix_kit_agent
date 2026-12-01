@@ -30,6 +30,20 @@ defmodule PhoenixKitAgent.Web.CSP do
   end
 
   @doc """
+  ` nonce="…"` (with the leading space) for a tag written as a string, or `""`
+  when the host set no nonce or core cannot tell. The lint test over `lib/`
+  accepts a tag that uses this where a tag that uses `nonce/1` would go.
+  """
+  @spec attr(:script | :style) :: String.t()
+  def attr(kind) when kind in [:script, :style] do
+    if exported?(:attr, 2) do
+      core().attr(nil, kind)
+    else
+      ""
+    end
+  end
+
+  @doc """
   `on_mount` hook: restores the page's nonces in the LiveView's process.
 
   The chat panel is a nested LiveView (`live_render/3` from core's admin
