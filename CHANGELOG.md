@@ -2,22 +2,33 @@
 
 All notable changes to PhoenixKitAgent will be documented in this file.
 
-## Unreleased
+## 0.5.0 - 2026-12-05
+
+### Upgrade
+
+- Requires `phoenix_kit` 3.10.0 or later (`>= 3.10.0 and < 4.0.0`, was
+  `>= 3.5.0`), the first core with Content-Security-Policy nonces. Run
+  `mix deps.update phoenix_kit` in the host if it is on an older core. No
+  module migration.
 
 ### Changed
 
 - The chat panel works under a nonce `Content-Security-Policy`
   (`script-src 'self' 'nonce-…'`, no `'unsafe-inline'`; core's
-  `guides/content-security-policy.md`). Its five browser hooks (`.DockState`,
-  `.Feed`, `.Composer`, `.Turn`, `.Waiting`) are inline scripts and now carry
-  the host's nonce, and the panel, a nested LiveView, restores the nonce in its
-  own process so a connected render has it too. Both are feature-detected
-  (`PhoenixKitAgent.Web.CSP`): on a core without `PhoenixKitWeb.CSP` nothing
-  changes, and a host with a policy still needs `script-src 'unsafe-inline'`
-  there. The module renders no inline event handlers and no inline `<style>`.
-  `test/phoenix_kit_agent/web/csp_inline_tags_test.exs` fails on a new inline
-  tag without the nonce or an inline handler. Inline `style="…"` attributes
-  are not covered. (#20)
+  `guides/content-security-policy.md`, `config :phoenix_kit,
+  csp_nonce_assign_key:`). Its five browser hooks (`.DockState`, `.Feed`,
+  `.Composer`, `.Turn`, `.Waiting`) are inline scripts and now carry the
+  host's nonce (`PhoenixKitWeb.CSP.nonce/1`). The panel is a nested LiveView,
+  so it restores the nonce in its own process (`on_mount PhoenixKitWeb.CSP`)
+  and a connected render has it too. A host that sets no nonce renders no
+  attribute, as before. The module renders no inline event handlers and no
+  inline `<style>`. `test/phoenix_kit_agent/web/csp_inline_tags_test.exs`
+  fails on a new inline tag without the nonce or on an inline handler. Inline
+  `style="…"` attributes are not covered.
+- Dependencies updated in the lockfile: `db_connection` 2.10.3 (fixes
+  EEF-CVE-2026-133555; hosts get it through their own
+  `mix deps.update db_connection`), `mdex` 0.15.1 (clears the `mdex` 0.14.x
+  advisories), `ecto`/`ecto_sql` 3.15, `gettext` 1.1.0. (#21)
 
 ## 0.4.0 - 2026-11-23
 
