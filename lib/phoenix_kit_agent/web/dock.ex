@@ -154,8 +154,7 @@ defmodule PhoenixKitAgent.Web.Dock do
   `PhoenixKitAgent.Web.Dock.Panel`; the hooks are runtime colocated hooks, so
   the host bundles nothing for them, but they are inline scripts: they carry
   the host's Content-Security-Policy nonce, which this view restores in its
-  own process (`on_mount PhoenixKitAgent.Web.CSP`; without core's nonce support
-  the page needs `script-src 'unsafe-inline'`). The text being written stays the browser's
+  own process (`on_mount PhoenixKitWeb.CSP`). The text being written stays the browser's
   (`phx-update="ignore"`), so no re-render wipes it, and goes to the server
   only with the form (`phx-debounce="blur"`).
 
@@ -179,7 +178,7 @@ defmodule PhoenixKitAgent.Web.Dock do
 
   # A nested LiveView skips the live session's `on_mount`: the page's CSP
   # nonces come in the widget's session and are restored here.
-  on_mount(PhoenixKitAgent.Web.CSP)
+  on_mount(PhoenixKitWeb.CSP)
 
   require Logger
 
@@ -205,8 +204,8 @@ defmodule PhoenixKitAgent.Web.Dock do
   alias PhoenixKitWeb.ResumableUpload
   alias PhoenixKitWeb.Users.MultiSession
 
-  # The core's recorder, where the core has it (the module supports cores before
-  # it); `config :phoenix_kit_agent, :audio_recorder` stands in for it in tests.
+  # The core's recorder; `config :phoenix_kit_agent, :audio_recorder` stands in
+  # for it in tests (a module that does not load turns the microphone off).
   @recorder PhoenixKitWeb.Components.Core.AudioRecorder
   # How long the panel waits for a recording to be written down.
   @speech_wait_ms 120_000

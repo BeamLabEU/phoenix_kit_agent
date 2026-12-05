@@ -8,10 +8,10 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
   The hooks are runtime colocated hooks (the host bundles nothing for them),
   and live here because a colocated hook is named after the module that
   renders the element using it. They run from inline `<script>` elements,
-  which carry the host's Content-Security-Policy nonce when core knows it
-  (`PhoenixKitAgent.Web.CSP.nonce/1`); on a core that has no nonce support a
-  page with a policy must allow `script-src 'unsafe-inline'`. Without them the
-  panel shows, but forgets its state, does not resize, and Enter does not send:
+  which carry the host's Content-Security-Policy nonce
+  (`PhoenixKitWeb.CSP.nonce/1`; none is rendered when the host configured
+  none). Without them the panel shows, but forgets its state, does not
+  resize, and Enter does not send:
 
     * `.DockState` — keeps the panel open or closed, the chosen chat and the
       width in `localStorage`, and tells the LiveView on mount and when it
@@ -518,7 +518,7 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
             <.icon name="hero-paper-clip" class="w-4 h-4" />
           </label>
           <.live_file_input upload={@upload} class="hidden" />
-          <%!-- The core's recorder, a module that older cores lack: named as an atom, so this compiles without it.
+          <%!-- The core's recorder.
                A direct live_component gets none of its function component's defaults, and a newer
                core's recorder reads start_button and upload when it renders: every attr is passed --%>
           <.live_component
@@ -571,7 +571,7 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
       :type={Phoenix.LiveView.ColocatedHook}
       name=".DockState"
       runtime
-      nonce={PhoenixKitAgent.Web.CSP.nonce(:script)}
+      nonce={PhoenixKitWeb.CSP.nonce(:script)}
     >
       {
         mounted() {
@@ -659,7 +659,7 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
       :type={Phoenix.LiveView.ColocatedHook}
       name=".Feed"
       runtime
-      nonce={PhoenixKitAgent.Web.CSP.nonce(:script)}
+      nonce={PhoenixKitWeb.CSP.nonce(:script)}
     >
       {
         mounted() {
@@ -839,7 +839,7 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
       :type={Phoenix.LiveView.ColocatedHook}
       name=".Composer"
       runtime
-      nonce={PhoenixKitAgent.Web.CSP.nonce(:script)}
+      nonce={PhoenixKitWeb.CSP.nonce(:script)}
     >
       {
         mounted() {
@@ -892,7 +892,7 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
       :type={Phoenix.LiveView.ColocatedHook}
       name=".Turn"
       runtime
-      nonce={PhoenixKitAgent.Web.CSP.nonce(:script)}
+      nonce={PhoenixKitWeb.CSP.nonce(:script)}
     >
       {
         mounted() {
@@ -941,7 +941,7 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
       :type={Phoenix.LiveView.ColocatedHook}
       name=".Waiting"
       runtime
-      nonce={PhoenixKitAgent.Web.CSP.nonce(:script)}
+      nonce={PhoenixKitWeb.CSP.nonce(:script)}
     >
       {
         mounted() { this.arm() },

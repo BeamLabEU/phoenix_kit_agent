@@ -1618,8 +1618,8 @@ defmodule PhoenixKitAgent.Web.DockTest do
 
     # The hooks are inline scripts: under a host policy like
     # `script-src 'self' 'nonce-…'` each needs the page's nonce. Core hands it
-    # to a header widget in its session; a core without `PhoenixKitWeb.CSP`
-    # (the pin allows it) hands nothing and the tags stay as they were.
+    # to a header widget in its session (`PhoenixKitWeb.CSP.nested_session/1`)
+    # and the nested view restores it in its own process.
     test "the hook scripts carry the page's CSP nonce when core hands one over", ctx do
       view = dock(ctx, session: %{"phoenix_kit_csp_nonces" => %{"script" => "n-123"}})
 
@@ -1632,11 +1632,7 @@ defmodule PhoenixKitAgent.Web.DockTest do
       assert Enum.count(scripts) == 5
       nonces = LazyHTML.attribute(scripts, "nonce")
 
-      if Code.ensure_loaded?(PhoenixKitWeb.CSP) do
-        assert nonces == List.duplicate("n-123", 5)
-      else
-        assert nonces == []
-      end
+      assert nonces == List.duplicate("n-123", 5)
     end
 
     test "without a nonce the hook scripts carry no nonce attribute", ctx do

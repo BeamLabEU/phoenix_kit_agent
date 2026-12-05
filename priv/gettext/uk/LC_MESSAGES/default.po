@@ -44,7 +44,7 @@ msgstr "Файл не готовий або не належить цьому ч�
 msgid "A model could not be saved: it is no longer available. Choose again."
 msgstr "Модель не вдалося зберегти: вона більше недоступна. Виберіть знову."
 
-#: lib/phoenix_kit_agent/web/dock.ex:486
+#: lib/phoenix_kit_agent/web/dock.ex:485
 #, elixir-autogen, elixir-format
 msgid "A title cannot be empty or longer than 200 characters."
 msgstr "Назва не може бути порожньою або довшою за 200 символів."
@@ -442,7 +442,7 @@ msgstr "Налаштування користувача %{user}"
 msgid "Settings saved."
 msgstr "Налаштування збережено."
 
-#: lib/phoenix_kit_agent/web/dock.ex:1661
+#: lib/phoenix_kit_agent/web/dock.ex:1660
 #: lib/phoenix_kit_agent/web/settings_live.ex:344
 #: lib/phoenix_kit_agent/web/settings_live.ex:413
 #: lib/phoenix_kit_agent/web/users_live.ex:463

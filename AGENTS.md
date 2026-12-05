@@ -51,7 +51,8 @@ and `Web.Markdown`) and the optional chat retention
   `API.Confirm`, the `OperationPreview` component,
   `Executor.tool_availability/1`; the AI journal's cost in dollars, V223;
   the chat's file input, core's `UploadManager` and `ResumableUpload`, and
-  the linked Telegram chat as an actor: `>= 3.5.0 and < 4.0.0` in `mix.exs`),
+  the linked Telegram chat as an actor, `PhoenixKitWeb.CSP` for the page's
+  nonces: `>= 3.10.0 and < 4.0.0` in `mix.exs`),
   `phoenix_kit_ai` `~> 0.27` (the AI task guard, tool calling, a call's
   cost from one place, `Request.cost` in dollars; `transcribe/3`, optional,
   for voice), `phoenix_live_view`, and
@@ -411,13 +412,13 @@ and `Web.Markdown`) and the optional chat retention
   download (`Client.download_file/3` → core's `Telegram.download_file/3`,
   `{:error, :unavailable}` on a core without it; `Client.can_download?/0` says
   so up front: such a core's voice and pictures are `text_only` and the help
-  text has no voice line — every core of the 3.5 floor has it, the check
+  text has no voice line — every core of the 3.10 floor has it, the check
   stays for the test client), then sends "🎙 Recognised: …"
   (`typing` is sent every 4 s while it recognises, as in a turn)
   and runs the normal `:turn` with the text; any error is a `Texts.speech/1`
   text and 🤷, no turn. **Panel:** the microphone is core's
-  `PhoenixKitWeb.Components.Core.AudioRecorder` (named as an atom in the
-  template and `Code.ensure_loaded?`-checked, since older cores lack it), id
+  `PhoenixKitWeb.Components.Core.AudioRecorder` (`Code.ensure_loaded?`-checked
+  so that `config :phoenix_kit_agent, :audio_recorder` can switch it off in tests), id
   `pk-agent-mic`; `{:audio_recorded, "pk-agent-mic", clip}` goes through
   `info/2` (so `guarded/2`) into `start_async(:speech, …)`, whose function runs the call with `detached/1`
   (a task of `Confirmations.TaskSupervisor`, not linked to the panel: a closed
@@ -484,7 +485,7 @@ and `Web.Markdown`) and the optional chat retention
   without it). A chat reads and proposes changes as the site does (below):
   `Turns.Runner` calls core with `allow: :all, via: "telegram"`, the reader
   asks the bot for `callback_query` too, and the bridge takes the presses of
-  the cards' buttons. Every core of the 3.5 floor lets a chat hold a write
+  the cards' buttons. Every core of the 3.10 floor lets a chat hold a write
   (`Executor.link_writes?/0` is `true`), so there is no read-only mode, and
   the module calls core's `Executor` and `Confirm` directly (no stand-in core
   in the tests either). `Prompt` gets `channel: :telegram`
@@ -610,14 +611,14 @@ The module works under a host policy like `script-src 'self' 'nonce-…'`
 (core's `guides/content-security-policy.md`). Rules:
 
 - **Every inline `<script>` / `<style>` carries the host's nonce**:
-  `nonce={PhoenixKitAgent.Web.CSP.nonce(:script)}` (`:style` for a style). The
-  helper feature-detects core's `PhoenixKitWeb.CSP` (absent from the older
-  cores the pin still allows) and answers `nil` there, which renders no
-  attribute. The five runtime colocated hooks of `Web.Dock.Panel` have it:
+  `nonce={PhoenixKitWeb.CSP.nonce(:script)}` (`:style` for a style; core's,
+  `nil` — no attribute — when the host set none; `PhoenixKitWeb.CSP.attr/1`
+  for a tag written as a string). The five runtime colocated hooks of
+  `Web.Dock.Panel` have it:
   LiveView copies the nonce from the tag when it re-creates a runtime hook.
 - **A nested LiveView restores the nonces itself.** The dock is rendered with
   `live_render/3` and skips the live session's `on_mount`; core hands the
-  nonces over in the widget's session and `on_mount PhoenixKitAgent.Web.CSP`
+  nonces over in the widget's session and `on_mount PhoenixKitWeb.CSP`
   (in `Web.Dock`) puts them back. A new nested view takes the same line.
 - **No inline event handlers** (`onclick=`, `onerror=` …), in markup or in HTML
   a hook builds: no nonce covers an attribute. Use a `phx-` binding,

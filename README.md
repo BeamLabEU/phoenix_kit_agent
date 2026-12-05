@@ -82,11 +82,10 @@ crash report would carry the draft). The panel's classes come from the
 module's sources (`css_sources/0`), and its browser hooks are runtime colocated
 hooks, so the host bundles nothing for it; it needs core's admin layout with
 header widgets and the dock column. The hooks are inline scripts. They carry
-the host's Content-Security-Policy nonce when core knows it
-(`config :phoenix_kit, csp_nonce_assign_key:`, core's
-`guides/content-security-policy.md`); on a core without nonce support a host
-with a policy must allow `script-src 'unsafe-inline'`, or the panel shows but
-does not remember its state, resize or send on Enter.
+the host's Content-Security-Policy nonce (`config :phoenix_kit,
+csp_nonce_assign_key:`, core's `guides/content-security-policy.md`); a host
+with a policy that sets no nonce must allow `script-src 'unsafe-inline'`, or
+the panel shows but does not remember its state, resize or send on Enter.
 
 On a touch screen (`pointer: coarse`) the panel's buttons are at least 44 × 44
 px. Enter sends and Shift+Enter breaks the line; on a touch screen without a
@@ -281,7 +280,7 @@ a value from the client.
 The chat panel's file input is core's upload manager: files are sent in chunks
 that the server keeps (so a lost connection or a reload goes on from where the
 file stopped), with a pause, retry and cancel for each file. It needs core's
-`UploadManager` and `ResumableUpload`, which `phoenix_kit` carries (3.5.0 or later is required).
+`UploadManager` and `ResumableUpload`, which `phoenix_kit` carries (3.10.0 or later is required).
 
 PDF processing needs poppler (`pdfinfo`, `pdftotext`, `pdftoppm`) and pictures
 need ImageMagick (`convert`, `identify`) on the host; without them such a file
@@ -571,8 +570,9 @@ The module requires `phoenix_kit_ai` to be enabled (`required_modules/0` is
 `["ai"]`) and is switched on in Admin > Modules; it is off by default
 (setting `agent_enabled`).
 
-It needs `phoenix_kit` 3.5.0 or later (the chat panel's upload manager, the
-linked Telegram chat as an actor) with its migrations run up to
+It needs `phoenix_kit` 3.10.0 or later (the chat panel's upload manager, the
+linked Telegram chat as an actor, the page's Content-Security-Policy nonces)
+with its migrations run up to
 V223 (`mix phoenix_kit.update`), which keeps the AI journal's cost in dollars (`cost`):
 before V223 every limit check fails on the missing column, and so does every
 turn.

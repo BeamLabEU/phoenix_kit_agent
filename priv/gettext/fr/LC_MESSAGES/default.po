@@ -43,7 +43,7 @@ msgstr "Un fichier n'est pas prêt ou n'appartient pas à cette conversation. Re
 msgid "A model could not be saved: it is no longer available. Choose again."
 msgstr "Un modèle n'a pas pu être enregistré : il n'est plus disponible. Choisissez à nouveau."
 
-#: lib/phoenix_kit_agent/web/dock.ex:486
+#: lib/phoenix_kit_agent/web/dock.ex:485
 #, elixir-autogen, elixir-format
 msgid "A title cannot be empty or longer than 200 characters."
 msgstr "Un titre ne peut pas être vide ni dépasser 200 caractères."
@@ -441,7 +441,7 @@ msgstr "Paramètres de %{user}"
 msgid "Settings saved."
 msgstr "Paramètres enregistrés."
 
-#: lib/phoenix_kit_agent/web/dock.ex:1661
+#: lib/phoenix_kit_agent/web/dock.ex:1660
 #: lib/phoenix_kit_agent/web/settings_live.ex:344
 #: lib/phoenix_kit_agent/web/settings_live.ex:413
 #: lib/phoenix_kit_agent/web/users_live.ex:463

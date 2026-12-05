@@ -43,7 +43,7 @@ msgstr "A file is not ready or not in this chat. Remove it and try again."
 msgid "A model could not be saved: it is no longer available. Choose again."
 msgstr "A model could not be saved: it is no longer available. Choose again."
 
-#: lib/phoenix_kit_agent/web/dock.ex:486
+#: lib/phoenix_kit_agent/web/dock.ex:485
 #, elixir-autogen, elixir-format
 msgid "A title cannot be empty or longer than 200 characters."
 msgstr "A title cannot be empty or longer than 200 characters."
@@ -441,7 +441,7 @@ msgstr "Settings of %{user}"
 msgid "Settings saved."
 msgstr "Settings saved."
 
-#: lib/phoenix_kit_agent/web/dock.ex:1661
+#: lib/phoenix_kit_agent/web/dock.ex:1660
 #: lib/phoenix_kit_agent/web/settings_live.ex:344
 #: lib/phoenix_kit_agent/web/settings_live.ex:413
 #: lib/phoenix_kit_agent/web/users_live.ex:463

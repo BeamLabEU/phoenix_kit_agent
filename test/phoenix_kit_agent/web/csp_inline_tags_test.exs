@@ -32,11 +32,11 @@ defmodule PhoenixKitAgent.Web.CSPInlineTagsTest do
           # compile time; nothing is rendered inline. A `runtime` one is an
           # inline script and needs the nonce.
           not (opening =~ "Phoenix.LiveView.ColocatedHook" and not (opening =~ "runtime")),
-          not (opening =~ "CSP.nonce(" or opening =~ "CSP.attr("),
+          not (opening =~ "PhoenixKitWeb.CSP.nonce(" or opening =~ "PhoenixKitWeb.CSP.attr("),
           do: "#{path}:#{number}"
 
     assert offenders == [],
-           "inline tags without `nonce={PhoenixKitAgent.Web.CSP.nonce(kind)}`:\n" <>
+           "inline tags without `nonce={PhoenixKitWeb.CSP.nonce(kind)}`:\n" <>
              Enum.join(offenders, "\n")
   end
 
@@ -49,7 +49,7 @@ defmodule PhoenixKitAgent.Web.CSPInlineTagsTest do
     assert length(openings) == 5
 
     for {opening, _} <- openings,
-        do: assert(opening =~ "nonce={PhoenixKitAgent.Web.CSP.nonce(:script)}")
+        do: assert(opening =~ "nonce={PhoenixKitWeb.CSP.nonce(:script)}")
   end
 
   test "no markup in lib/ carries an inline event handler" do

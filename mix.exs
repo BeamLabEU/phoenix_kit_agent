@@ -92,10 +92,12 @@ defmodule PhoenixKitAgent.MixProject do
       # allow: :all, redeem_as/6, tool_availability/1), API.Confirm, the
       # OperationPreview component, SessionRef and hidden Storage libraries,
       # the linked Telegram chat as an actor and the chat's file input
-      # (UploadManager, ResumableUpload).
-      # Floor 3.5.0, the minimum core every module requires; the ceiling is
-      # open through core 3.x.
-      pk_dep(:phoenix_kit, ">= 3.5.0 and < 4.0.0"),
+      # (UploadManager, ResumableUpload), and the page's CSP nonces.
+      # Floor 3.10.0, the first core with Content-Security-Policy nonces
+      # (PhoenixKitWeb.CSP, nested_session/1 for the header widgets): the chat
+      # panel's hook scripts carry the page's nonce. The ceiling is open
+      # through core 3.x.
+      pk_dep(:phoenix_kit, ">= 3.10.0 and < 4.0.0"),
 
       # Model calls, endpoints, credentials, budget and the request journal
       # come from phoenix_kit_ai; this module only adds the chat layer: the AI
