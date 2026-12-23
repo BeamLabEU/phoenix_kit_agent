@@ -535,6 +535,9 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
             start_button={true}
             upload={nil}
             class={nil}
+            send_label={nil}
+            send_icon="hero-paper-airplane"
+            sending_label={nil}
           />
           <span :if={@transcribing?} id="pk-agent-transcribing" role="status" class="flex items-center gap-1 text-xs text-base-content/60">
             <span class="loading loading-dots loading-xs"></span> {gettext("Writing down what you said…")}
