@@ -93,11 +93,11 @@ defmodule PhoenixKitAgent.MixProject do
       # OperationPreview component, SessionRef and hidden Storage libraries,
       # the linked Telegram chat as an actor and the chat's file input
       # (UploadManager, ResumableUpload), and the page's CSP nonces.
-      # Floor 3.10.0, the first core with Content-Security-Policy nonces
-      # (PhoenixKitWeb.CSP, nested_session/1 for the header widgets): the chat
-      # panel's hook scripts carry the page's nonce. The ceiling is open
-      # through core 3.x.
-      pk_dep(:phoenix_kit, ">= 3.10.0 and < 4.0.0"),
+      # Floor 3.13.0, the core this module is built and tested against.
+      # Content-Security-Policy nonces (PhoenixKitWeb.CSP, nested_session/1
+      # for the header widgets; the chat panel's hook scripts carry the page's
+      # nonce) are there since 3.10.0. The ceiling is open through core 3.x.
+      pk_dep(:phoenix_kit, ">= 3.13.0 and < 4.0.0"),
 
       # Model calls, endpoints, credentials, budget and the request journal
       # come from phoenix_kit_ai; this module only adds the chat layer: the AI

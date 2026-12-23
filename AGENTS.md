@@ -52,7 +52,7 @@ and `Web.Markdown`) and the optional chat retention
   `Executor.tool_availability/1`; the AI journal's cost in dollars, V223;
   the chat's file input, core's `UploadManager` and `ResumableUpload`, and
   the linked Telegram chat as an actor, `PhoenixKitWeb.CSP` for the page's
-  nonces: `>= 3.10.0 and < 4.0.0` in `mix.exs`),
+  nonces: `>= 3.13.0 and < 4.0.0` in `mix.exs`),
   `phoenix_kit_ai` `~> 0.27` (the AI task guard, tool calling, a call's
   cost from one place, `Request.cost` in dollars; `transcribe/3`, optional,
   for voice), `phoenix_live_view`, and
@@ -412,7 +412,7 @@ and `Web.Markdown`) and the optional chat retention
   download (`Client.download_file/3` → core's `Telegram.download_file/3`,
   `{:error, :unavailable}` on a core without it; `Client.can_download?/0` says
   so up front: such a core's voice and pictures are `text_only` and the help
-  text has no voice line — every core of the 3.10 floor has it, the check
+  text has no voice line — every core of the 3.13 floor has it, the check
   stays for the test client), then sends "🎙 Recognised: …"
   (`typing` is sent every 4 s while it recognises, as in a turn)
   and runs the normal `:turn` with the text; any error is a `Texts.speech/1`
@@ -485,7 +485,7 @@ and `Web.Markdown`) and the optional chat retention
   without it). A chat reads and proposes changes as the site does (below):
   `Turns.Runner` calls core with `allow: :all, via: "telegram"`, the reader
   asks the bot for `callback_query` too, and the bridge takes the presses of
-  the cards' buttons. Every core of the 3.10 floor lets a chat hold a write
+  the cards' buttons. Every core of the 3.13 floor lets a chat hold a write
   (`Executor.link_writes?/0` is `true`), so there is no read-only mode, and
   the module calls core's `Executor` and `Confirm` directly (no stand-in core
   in the tests either). `Prompt` gets `channel: :telegram`
