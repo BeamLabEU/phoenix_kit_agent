@@ -80,7 +80,7 @@ defmodule PhoenixKitAgent.Turns.ToolsTest do
 
   describe "arguments/1" do
     test "a JSON object, without control fields" do
-      json = Jason.encode!(%{"q" => 1, "dry_run" => false, "confirm_token" => "t"})
+      json = JSON.encode!(%{"q" => 1, "dry_run" => false, "confirm_token" => "t"})
       assert Tools.arguments(json) == {:ok, %{"q" => 1}}
       assert Tools.arguments(%{"idempotency_key" => "k", "q" => 2}) == {:ok, %{"q" => 2}}
     end
@@ -127,8 +127,8 @@ defmodule PhoenixKitAgent.Turns.ToolsTest do
 
         assert fitted["truncated"] == true
         assert is_binary(fitted["hint"])
-        assert String.length(Jason.encode!(fitted)) <= 500
-        assert String.starts_with?(Jason.encode!(result), fitted["partial"])
+        assert String.length(JSON.encode!(fitted)) <= 500
+        assert String.starts_with?(JSON.encode!(result), fitted["partial"])
       end
     end
   end

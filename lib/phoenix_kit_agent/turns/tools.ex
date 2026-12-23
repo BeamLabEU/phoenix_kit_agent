@@ -69,7 +69,7 @@ defmodule PhoenixKitAgent.Turns.Tools do
   """
   @spec arguments(term()) :: {:ok, map()} | :error
   def arguments(arguments) when is_binary(arguments) do
-    case Jason.decode(arguments) do
+    case JSON.decode(arguments) do
       {:ok, decoded} -> arguments(decoded)
       {:error, _} -> :error
     end
@@ -107,7 +107,7 @@ defmodule PhoenixKitAgent.Turns.Tools do
   """
   @spec fit(map(), pos_integer()) :: map()
   def fit(result, limit) when is_map(result) and is_integer(limit) and limit > 0 do
-    json = Jason.encode!(result)
+    json = JSON.encode!(result)
 
     if String.length(json) <= limit, do: result, else: cut(json, limit, limit)
   end
@@ -116,7 +116,7 @@ defmodule PhoenixKitAgent.Turns.Tools do
   # one character, so one correction by the excess is enough.
   defp cut(json, limit, keep) do
     truncated = %{"truncated" => true, "partial" => String.slice(json, 0, keep), "hint" => @hint}
-    excess = String.length(Jason.encode!(truncated)) - limit
+    excess = String.length(JSON.encode!(truncated)) - limit
 
     if excess <= 0 or keep == 0,
       do: truncated,

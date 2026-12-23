@@ -354,7 +354,7 @@ defmodule PhoenixKitAgent.Telegram.FlowTest do
 
       Req.Test.expect(@stub, fn conn ->
         {:ok, raw, conn} = Plug.Conn.read_body(conn)
-        send(test, {:model_request, Jason.decode!(raw)})
+        send(test, {:model_request, JSON.decode!(raw)})
         Req.Test.json(conn, answer("Own."))
       end)
 
@@ -401,7 +401,7 @@ defmodule PhoenixKitAgent.Telegram.FlowTest do
       Req.Test.expect(@stub, fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.send_resp(500, Jason.encode!(%{"error" => %{"message" => "boom"}}))
+        |> Plug.Conn.send_resp(500, JSON.encode!(%{"error" => %{"message" => "boom"}}))
       end)
 
       send_update(ctx, "Hi")

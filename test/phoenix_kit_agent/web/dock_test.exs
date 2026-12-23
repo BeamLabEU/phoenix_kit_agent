@@ -159,7 +159,7 @@ defmodule PhoenixKitAgent.Web.DockTest do
 
     Req.Test.expect(@stub, fn conn ->
       {:ok, raw, conn} = Plug.Conn.read_body(conn)
-      send(test, {:model_request, Jason.decode!(raw)})
+      send(test, {:model_request, JSON.decode!(raw)})
       Req.Test.json(conn, answer)
     end)
   end
@@ -292,7 +292,7 @@ defmodule PhoenixKitAgent.Web.DockTest do
     |> LazyHTML.query(selector)
     |> LazyHTML.attribute("phx-click")
     |> hd()
-    |> Jason.decode!()
+    |> JSON.decode!()
   end
 
   defp js_ops(view, selector, attribute) do
@@ -302,7 +302,7 @@ defmodule PhoenixKitAgent.Web.DockTest do
     |> LazyHTML.query(selector)
     |> LazyHTML.attribute(attribute)
     |> hd()
-    |> Jason.decode!()
+    |> JSON.decode!()
   end
 
   # A JS command's op without the transition fields LiveView adds to it.
@@ -1139,7 +1139,7 @@ defmodule PhoenixKitAgent.Web.DockTest do
       assert await_turn(view) =~ "Ok."
 
       assert_received {:model_request, body}
-      refute Jason.encode!(body) =~ "evil.example"
+      refute JSON.encode!(body) =~ "evil.example"
     end
 
     test "the tools get the language and the address of the site as their context", ctx do
@@ -1732,7 +1732,7 @@ defmodule PhoenixKitAgent.Web.DockTest do
       assert await_turn(view) =~ "Noted."
 
       assert_received {:model_request, body}
-      assert Jason.encode!(body) =~ "Shelf height 2.1 m"
+      assert JSON.encode!(body) =~ "Shelf height 2.1 m"
       assert Repo.get!(Attachment, att.uuid).message_uuid
     end
 

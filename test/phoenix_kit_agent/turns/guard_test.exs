@@ -86,7 +86,7 @@ defmodule PhoenixKitAgent.Turns.GuardTest do
     %{
       "id" => id,
       "type" => "function",
-      "function" => %{"name" => name, "arguments" => Jason.encode!(args)}
+      "function" => %{"name" => name, "arguments" => JSON.encode!(args)}
     }
   end
 
@@ -95,7 +95,7 @@ defmodule PhoenixKitAgent.Turns.GuardTest do
 
     Req.Test.expect(@stub, fn conn ->
       {:ok, raw, conn} = Plug.Conn.read_body(conn)
-      send(test, {:model_request, Jason.decode!(raw)})
+      send(test, {:model_request, JSON.decode!(raw)})
       before.()
       Req.Test.json(conn, answer)
     end)
@@ -415,7 +415,7 @@ defmodule PhoenixKitAgent.Turns.GuardTest do
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.send_resp(
           404,
-          Jason.encode!(%{
+          JSON.encode!(%{
             "error" => %{
               "message" => "No endpoints found that support all the requested parameters"
             }

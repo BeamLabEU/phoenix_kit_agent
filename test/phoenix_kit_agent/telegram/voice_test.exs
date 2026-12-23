@@ -83,7 +83,7 @@ defmodule PhoenixKitAgent.Telegram.VoiceTest do
     Req.Test.expect(@stub, fn conn ->
       Req.Test.json(conn, %{
         "model" => @ears,
-        "choices" => [%{"message" => %{"role" => "assistant", "content" => Jason.encode!(json)}}],
+        "choices" => [%{"message" => %{"role" => "assistant", "content" => JSON.encode!(json)}}],
         "usage" => %{"prompt_tokens" => 30, "completion_tokens" => 8, "total_tokens" => 38}
       })
     end)
@@ -257,8 +257,7 @@ defmodule PhoenixKitAgent.Telegram.VoiceTest do
                 %{
                   "message" => %{
                     "role" => "assistant",
-                    "content" =>
-                      Jason.encode!(%{"text" => "First, by voice.", "language" => "en"})
+                    "content" => JSON.encode!(%{"text" => "First, by voice.", "language" => "en"})
                   }
                 }
               ],
@@ -462,7 +461,7 @@ defmodule PhoenixKitAgent.Telegram.VoiceTest do
             %{
               "message" => %{
                 "role" => "assistant",
-                "content" => Jason.encode!(%{"text" => "Private dictation", "language" => "en"})
+                "content" => JSON.encode!(%{"text" => "Private dictation", "language" => "en"})
               }
             }
           ],
@@ -489,7 +488,7 @@ defmodule PhoenixKitAgent.Telegram.VoiceTest do
             %{
               "message" => %{
                 "role" => "assistant",
-                "content" => Jason.encode!(%{"text" => "slowly", "language" => "en"})
+                "content" => JSON.encode!(%{"text" => "slowly", "language" => "en"})
               }
             }
           ],

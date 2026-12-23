@@ -91,7 +91,7 @@ defmodule PhoenixKitAgent.TurnsTest do
     %{
       "id" => id,
       "type" => "function",
-      "function" => %{"name" => name, "arguments" => Jason.encode!(args)}
+      "function" => %{"name" => name, "arguments" => JSON.encode!(args)}
     }
   end
 
@@ -103,7 +103,7 @@ defmodule PhoenixKitAgent.TurnsTest do
 
     Req.Test.expect(@stub, fn conn ->
       {:ok, raw, conn} = Plug.Conn.read_body(conn)
-      send(test, {:model_request, Jason.decode!(raw)})
+      send(test, {:model_request, JSON.decode!(raw)})
       before.()
       Req.Test.json(conn, answer)
     end)
@@ -126,7 +126,7 @@ defmodule PhoenixKitAgent.TurnsTest do
     Req.Test.expect(@stub, fn conn ->
       conn
       |> Plug.Conn.put_resp_content_type("application/json")
-      |> Plug.Conn.send_resp(status, Jason.encode!(%{"error" => %{"message" => "boom"}}))
+      |> Plug.Conn.send_resp(status, JSON.encode!(%{"error" => %{"message" => "boom"}}))
     end)
   end
 
@@ -271,7 +271,7 @@ defmodule PhoenixKitAgent.TurnsTest do
 
       assert tool["role"] == "tool"
       assert tool["tool_call_id"] == "call_1"
-      assert %{"items" => ["chair", "table", "lamp"]} = Jason.decode!(tool["content"])
+      assert %{"items" => ["chair", "table", "lamp"]} = JSON.decode!(tool["content"])
 
       assert [user_msg, call_msg, tool_msg, answer_msg] = messages(ctx.chat)
       assert {user_msg.role, user_msg.content} == {"user", "How many items?"}
@@ -582,13 +582,13 @@ defmodule PhoenixKitAgent.TurnsTest do
       tool_msg = Enum.find(messages(ctx.chat), &(&1.role == "tool"))
       assert tool_msg.tool_result["truncated"] == true
       assert is_binary(tool_msg.tool_result["hint"])
-      assert String.length(Jason.encode!(tool_msg.tool_result)) <= 500
+      assert String.length(JSON.encode!(tool_msg.tool_result)) <= 500
 
       assert_received {:model_request, _}
       assert_received {:model_request, second}
       sent = Enum.find(second["messages"], &(&1["role"] == "tool"))
       assert String.length(sent["content"]) <= 500
-      assert Jason.decode!(sent["content"])["truncated"] == true
+      assert JSON.decode!(sent["content"])["truncated"] == true
     end
   end
 
@@ -1864,7 +1864,7 @@ defmodule PhoenixKitAgent.TurnsTest do
       assert length(results) == 20
 
       {older, newest} = Enum.split(results, 10)
-      kept = Enum.reject(older, &Map.has_key?(Jason.decode!(&1["content"]), "omitted"))
+      kept = Enum.reject(older, &Map.has_key?(JSON.decode!(&1["content"]), "omitted"))
       stubbed = older -- kept
 
       # 10 × ~414 characters of the newest round leave room for two older
@@ -1872,10 +1872,10 @@ defmodule PhoenixKitAgent.TurnsTest do
       assert length(stubbed) == 8
       assert stubbed == Enum.take(older, 8)
       assert kept == Enum.take(older, -2)
-      assert Enum.all?(newest, &(Jason.decode!(&1["content"])["items"] != nil))
+      assert Enum.all?(newest, &(JSON.decode!(&1["content"])["items"] != nil))
 
       for stub <- stubbed do
-        assert %{"omitted" => true, "hint" => _} = Jason.decode!(stub["content"])
+        assert %{"omitted" => true, "hint" => _} = JSON.decode!(stub["content"])
       end
 
       assert (kept ++ newest) |> Enum.map(&String.length(&1["content"])) |> Enum.sum() <= 5_000

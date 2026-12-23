@@ -99,7 +99,7 @@ defmodule PhoenixKitAgent.TelegramTest do
     %{
       "id" => id,
       "type" => "function",
-      "function" => %{"name" => name, "arguments" => Jason.encode!(args)}
+      "function" => %{"name" => name, "arguments" => JSON.encode!(args)}
     }
   end
 
@@ -108,7 +108,7 @@ defmodule PhoenixKitAgent.TelegramTest do
 
     Req.Test.expect(@stub, fn conn ->
       {:ok, raw, conn} = Plug.Conn.read_body(conn)
-      send(test, {:model_request, Jason.decode!(raw)})
+      send(test, {:model_request, JSON.decode!(raw)})
       Req.Test.json(conn, answer)
     end)
   end

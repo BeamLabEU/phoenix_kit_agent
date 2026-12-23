@@ -75,7 +75,7 @@ defmodule PhoenixKitAgent.Telegram.PhotoTest do
 
     Req.Test.stub(@stub, fn conn ->
       {:ok, raw, conn} = Plug.Conn.read_body(conn)
-      send(test, {:model_request, Jason.decode!(raw)})
+      send(test, {:model_request, JSON.decode!(raw)})
 
       Req.Test.json(conn, %{
         "model" => @model,
@@ -570,7 +570,7 @@ defmodule PhoenixKitAgent.Telegram.PhotoTest do
 
       Req.Test.stub(@stub, fn conn ->
         {:ok, raw, conn} = Plug.Conn.read_body(conn)
-        body = Jason.decode!(raw)
+        body = JSON.decode!(raw)
         send(test, {:model_request, body})
 
         if List.last(body["messages"])["content"] == "slow question" do

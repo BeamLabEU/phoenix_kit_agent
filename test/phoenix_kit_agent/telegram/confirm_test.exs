@@ -122,7 +122,7 @@ defmodule PhoenixKitAgent.Telegram.ConfirmTest do
                 %{
                   "id" => "w1",
                   "type" => "function",
-                  "function" => %{"name" => @write, "arguments" => Jason.encode!(args)}
+                  "function" => %{"name" => @write, "arguments" => JSON.encode!(args)}
                 }
               ]
             },

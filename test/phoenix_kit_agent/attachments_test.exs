@@ -107,7 +107,7 @@ defmodule PhoenixKitAgent.AttachmentsTest do
       case conn.request_path do
         "/api/v1/chat/completions" ->
           {:ok, raw, conn} = Plug.Conn.read_body(conn)
-          send(test, {:model_request, Jason.decode!(raw)})
+          send(test, {:model_request, JSON.decode!(raw)})
 
           Req.Test.json(conn, %{
             "model" => "a/eyes",
@@ -783,7 +783,7 @@ defmodule PhoenixKitAgent.AttachmentsTest do
 
       Req.Test.stub(@stub, fn conn ->
         {:ok, raw, conn} = Plug.Conn.read_body(conn)
-        send(test, {:model_request, Jason.decode!(raw)})
+        send(test, {:model_request, JSON.decode!(raw)})
 
         Req.Test.json(conn, %{
           "model" => model,
@@ -908,7 +908,7 @@ defmodule PhoenixKitAgent.AttachmentsTest do
       Req.Test.stub(@stub, fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.send_resp(500, Jason.encode!(%{"error" => %{"message" => "boom"}}))
+        |> Plug.Conn.send_resp(500, JSON.encode!(%{"error" => %{"message" => "boom"}}))
       end)
 
       attachment = add_done!(ctx, Files.png(40, 30), "a.png")
@@ -1400,7 +1400,7 @@ defmodule PhoenixKitAgent.AttachmentsTest do
 
       Req.Test.stub(@stub, fn conn ->
         {:ok, raw, conn} = Plug.Conn.read_body(conn)
-        send(test, {:model_request, Jason.decode!(raw)})
+        send(test, {:model_request, JSON.decode!(raw)})
 
         Req.Test.json(conn, %{
           "model" => "a/blind",
@@ -2057,7 +2057,7 @@ defmodule PhoenixKitAgent.AttachmentsTest do
 
     Req.Test.stub(@stub, fn conn ->
       {:ok, raw, conn} = Plug.Conn.read_body(conn)
-      send(test, {:model_request, Jason.decode!(raw)})
+      send(test, {:model_request, JSON.decode!(raw)})
 
       Req.Test.json(conn, %{
         "choices" => [%{"message" => %{"role" => "assistant", "content" => "Described."}}]
@@ -2072,13 +2072,13 @@ defmodule PhoenixKitAgent.AttachmentsTest do
 
     Req.Test.stub(@stub, fn conn ->
       {:ok, raw, conn} = Plug.Conn.read_body(conn)
-      send(test, {:model_request, Jason.decode!(raw)})
+      send(test, {:model_request, JSON.decode!(raw)})
 
       conn
       |> Plug.Conn.put_resp_content_type("application/json")
       |> Plug.Conn.send_resp(
         status,
-        Jason.encode!(%{"error" => %{"message" => "no images"}})
+        JSON.encode!(%{"error" => %{"message" => "no images"}})
       )
     end)
   end

@@ -111,6 +111,7 @@ defmodule PhoenixKitAgent.Confirmations do
 
   alias PhoenixKit.API.{Confirm, Executor}
   alias PhoenixKit.RepoHelper
+  alias PhoenixKit.Utils.Json
   alias PhoenixKitAgent.{Conversations, Turns}
   alias PhoenixKitAgent.Schemas.{Conversation, Message}
   alias PhoenixKitAgent.Turns.{Locks, Tools}
@@ -966,7 +967,7 @@ defmodule PhoenixKitAgent.Confirmations do
   defp arguments_text(conversation, row) do
     case call_input(conversation, row) do
       {:ok, input} ->
-        text = Jason.encode!(input, pretty: true)
+        text = Json.encode_pretty!(input)
 
         if String.length(text) > @arguments_chars,
           do: String.slice(text, 0, @arguments_chars) <> "…",

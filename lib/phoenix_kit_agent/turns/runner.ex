@@ -138,7 +138,7 @@ defmodule PhoenixKitAgent.Turns.Runner do
 
   # What an older result of this turn is sent as once the turn's results are
   # over their budget.
-  @omitted Jason.encode!(%{
+  @omitted JSON.encode!(%{
              "omitted" => true,
              "hint" =>
                "This earlier result was left out to keep the conversation short. " <>
@@ -576,7 +576,7 @@ defmodule PhoenixKitAgent.Turns.Runner do
 
   defp encoded_arguments(arguments) when is_binary(arguments), do: arguments
   defp encoded_arguments(nil), do: "{}"
-  defp encoded_arguments(arguments), do: Jason.encode!(arguments)
+  defp encoded_arguments(arguments), do: JSON.encode!(arguments)
 
   # ── a tool call ─────────────────────────────────────────────────
 
@@ -648,7 +648,7 @@ defmodule PhoenixKitAgent.Turns.Runner do
        role: "tool",
        tool_call_id: call["id"],
        name: call["name"],
-       content: Jason.encode!(tool_result)
+       content: JSON.encode!(tool_result)
      }, outcome}
   end
 
@@ -717,11 +717,17 @@ defmodule PhoenixKitAgent.Turns.Runner do
     base = %{"error" => to_string(code), "message" => detail}
 
     with %{errors: errors} when is_list(errors) <- context,
-         {:ok, _json} <- Jason.encode(errors) do
+         true <- encodable?(errors) do
       Map.put(base, "errors", errors)
     else
       _ -> base
     end
+  end
+
+  defp encodable?(term) do
+    is_binary(JSON.encode!(term))
+  rescue
+    _error in [ErlangError, Protocol.UndefinedError] -> false
   end
 
   defp denied,

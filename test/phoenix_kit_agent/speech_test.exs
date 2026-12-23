@@ -53,7 +53,7 @@ defmodule PhoenixKitAgent.SpeechTest do
   defp heard(json) do
     %{
       "model" => @model,
-      "choices" => [%{"message" => %{"role" => "assistant", "content" => Jason.encode!(json)}}],
+      "choices" => [%{"message" => %{"role" => "assistant", "content" => JSON.encode!(json)}}],
       "usage" => %{"prompt_tokens" => 30, "completion_tokens" => 8, "total_tokens" => 38}
     }
   end

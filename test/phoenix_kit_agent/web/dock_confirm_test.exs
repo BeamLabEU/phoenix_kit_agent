@@ -88,7 +88,7 @@ defmodule PhoenixKitAgent.Web.DockConfirmTest do
     %{
       "id" => "w1",
       "type" => "function",
-      "function" => %{"name" => "agenttest_write_item", "arguments" => Jason.encode!(args)}
+      "function" => %{"name" => "agenttest_write_item", "arguments" => JSON.encode!(args)}
     }
   end
 

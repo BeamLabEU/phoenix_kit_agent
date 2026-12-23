@@ -100,7 +100,7 @@ defmodule PhoenixKitAgent.ConfirmationsTest do
     %{
       "id" => id,
       "type" => "function",
-      "function" => %{"name" => name, "arguments" => Jason.encode!(args)}
+      "function" => %{"name" => name, "arguments" => JSON.encode!(args)}
     }
   end
 
@@ -109,7 +109,7 @@ defmodule PhoenixKitAgent.ConfirmationsTest do
 
     Req.Test.expect(@stub, fn conn ->
       {:ok, raw, conn} = Plug.Conn.read_body(conn)
-      send(test, {:model_request, Jason.decode!(raw)})
+      send(test, {:model_request, JSON.decode!(raw)})
       Req.Test.json(conn, answer)
     end)
   end
@@ -351,7 +351,7 @@ defmodule PhoenixKitAgent.ConfirmationsTest do
                  do: {role, content}
                )
 
-      refute Jason.encode!(body["messages"]) =~ card.confirmation_uuid
+      refute JSON.encode!(body["messages"]) =~ card.confirmation_uuid
 
       assert {:ok, :confirmed} = confirm(ctx, card)
       answer_next(text_answer("Good."))
@@ -473,7 +473,7 @@ defmodule PhoenixKitAgent.ConfirmationsTest do
       run_turn(ctx, "Thanks")
       assert_received {:model_request, body}
 
-      json = Jason.encode!(body["messages"])
+      json = JSON.encode!(body["messages"])
       refute json =~ card.confirmation_uuid
       refute json =~ "confirmation_required"
       refute json =~ "\"rows\""
@@ -507,7 +507,7 @@ defmodule PhoenixKitAgent.ConfirmationsTest do
                "messages"
              ]
 
-      refute Jason.encode!(body["messages"]) =~ "OTHER-NOTICE"
+      refute JSON.encode!(body["messages"]) =~ "OTHER-NOTICE"
     end
   end
 
@@ -552,7 +552,7 @@ defmodule PhoenixKitAgent.ConfirmationsTest do
       assert [_ | _] = entries
       assert Enum.all?(entries, &(&1.metadata["via"] == "agent"))
       assert Enum.any?(entries, &(&1.metadata["confirmation_uuid"] == card.confirmation_uuid))
-      refute Jason.encode!(Enum.map(entries, & &1.metadata)) =~ "AUDIT-SECRET"
+      refute JSON.encode!(Enum.map(entries, & &1.metadata)) =~ "AUDIT-SECRET"
     end
 
     test "the click frees the user's lock it took", ctx do

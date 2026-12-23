@@ -72,7 +72,7 @@ defmodule PhoenixKitAgent.Web.DockVoiceTest do
         %{
           "message" => %{
             "role" => "assistant",
-            "content" => Jason.encode!(%{"text" => text, "language" => "en"})
+            "content" => JSON.encode!(%{"text" => text, "language" => "en"})
           }
         }
       ],

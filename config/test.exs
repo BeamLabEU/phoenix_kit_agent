@@ -60,7 +60,7 @@ config :phoenix_kit_agent, PhoenixKitAgent.Test.Repo,
 # Wire repo for PhoenixKit.RepoHelper — without this, all DB calls crash.
 config :phoenix_kit, repo: PhoenixKitAgent.Test.Repo
 
-config :phoenix, :json_library, Jason
+config :phoenix, :json_library, JSON
 
 # Keys the time-window tokens of private (hidden-library) file URLs; without it
 # core mints a token that nothing accepts.

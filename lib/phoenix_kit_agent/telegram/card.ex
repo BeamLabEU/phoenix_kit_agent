@@ -32,6 +32,7 @@ defmodule PhoenixKitAgent.Telegram.Card do
 
   alias PhoenixKit.API.Approvals.View
   alias PhoenixKit.API.Confirm
+  alias PhoenixKit.Utils.Json
   alias PhoenixKitAgent.Telegram.Format
 
   # Telegram's limit is 4096 UTF-16 units; a little room is left.
@@ -213,7 +214,7 @@ defmodule PhoenixKitAgent.Telegram.Card do
   defp technical(nil), do: {[], false}
 
   defp technical(map) do
-    json = Jason.encode!(map, pretty: true)
+    json = Json.encode_pretty!(map)
 
     if String.length(json) > @technical_chars,
       do: {[gettext("Technical details:"), String.slice(json, 0, @technical_chars) <> "…"], true},
@@ -228,10 +229,9 @@ defmodule PhoenixKitAgent.Telegram.Card do
   defp value_text(%Decimal{} = value), do: Decimal.to_string(value, :normal)
 
   defp value_text(value) do
-    case Jason.encode(value) do
-      {:ok, json} -> json
-      {:error, _} -> "…"
-    end
+    JSON.encode!(value)
+  rescue
+    _error in [ErlangError, Protocol.UndefinedError] -> "…"
   end
 
   # At most @max_units UTF-16 units, cut on a character boundary.
