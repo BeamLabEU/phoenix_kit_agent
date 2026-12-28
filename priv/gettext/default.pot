@@ -129,12 +129,12 @@ msgstr ""
 msgid "Attachments per message"
 msgstr ""
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:997
+#: lib/phoenix_kit_agent/web/dock/panel.ex:1000
 #, elixir-autogen, elixir-format
 msgid "Calling a tool: %{names}…"
 msgstr ""
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:999
+#: lib/phoenix_kit_agent/web/dock/panel.ex:1002
 #, elixir-autogen, elixir-format
 msgid "Calling a tool…"
 msgstr ""
@@ -247,7 +247,7 @@ msgid "More"
 msgstr ""
 
 #: lib/phoenix_kit_agent/web/dock/panel.ex:348
-#: lib/phoenix_kit_agent/web/dock/panel.ex:989
+#: lib/phoenix_kit_agent/web/dock/panel.ex:992
 #, elixir-autogen, elixir-format
 msgid "New chat"
 msgstr ""
@@ -420,7 +420,7 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:560
+#: lib/phoenix_kit_agent/web/dock/panel.ex:563
 #, elixir-autogen, elixir-format
 msgid "Send"
 msgstr ""
@@ -472,12 +472,12 @@ msgstr ""
 msgid "Spending per month"
 msgstr ""
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:552
+#: lib/phoenix_kit_agent/web/dock/panel.ex:555
 #, elixir-autogen, elixir-format
 msgid "Stop"
 msgstr ""
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:994
+#: lib/phoenix_kit_agent/web/dock/panel.ex:997
 #, elixir-autogen, elixir-format
 msgid "Stopping…"
 msgstr ""
@@ -668,7 +668,7 @@ msgstr ""
 msgid "The tool failed."
 msgstr ""
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:1000
+#: lib/phoenix_kit_agent/web/dock/panel.ex:1003
 #, elixir-autogen, elixir-format
 msgid "Thinking…"
 msgstr ""
@@ -1617,15 +1617,15 @@ msgstr ""
 msgid "That message is too long for me. Write a shorter one."
 msgstr ""
 
-#: lib/phoenix_kit_agent/telegram/card.ex:72
-#: lib/phoenix_kit_agent/telegram/card.ex:105
-#: lib/phoenix_kit_agent/telegram/card.ex:129
+#: lib/phoenix_kit_agent/telegram/card.ex:73
+#: lib/phoenix_kit_agent/telegram/card.ex:106
+#: lib/phoenix_kit_agent/telegram/card.ex:130
 #: lib/phoenix_kit_agent/telegram/texts.ex:134
 #, elixir-autogen, elixir-format
 msgid "Already handled."
 msgstr ""
 
-#: lib/phoenix_kit_agent/telegram/card.ex:116
+#: lib/phoenix_kit_agent/telegram/card.ex:117
 #, elixir-autogen, elixir-format
 msgid "Confirm this change:"
 msgstr ""
@@ -1645,25 +1645,25 @@ msgstr ""
 msgid "Not allowed: too many requests. Try again in a minute."
 msgstr ""
 
-#: lib/phoenix_kit_agent/telegram/card.ex:133
+#: lib/phoenix_kit_agent/telegram/card.ex:134
 #: lib/phoenix_kit_agent/telegram/texts.ex:150
 #, elixir-autogen, elixir-format
 msgid "Not allowed: you have no right to make this change."
 msgstr ""
 
-#: lib/phoenix_kit_agent/telegram/card.ex:219
 #: lib/phoenix_kit_agent/telegram/card.ex:220
-#: lib/phoenix_kit_agent/telegram/card.ex:222
+#: lib/phoenix_kit_agent/telegram/card.ex:221
+#: lib/phoenix_kit_agent/telegram/card.ex:223
 #, elixir-autogen, elixir-format
 msgid "Technical details:"
 msgstr ""
 
-#: lib/phoenix_kit_agent/telegram/card.ex:104
+#: lib/phoenix_kit_agent/telegram/card.ex:105
 #, elixir-autogen, elixir-format
 msgid "The change could not be made."
 msgstr ""
 
-#: lib/phoenix_kit_agent/telegram/card.ex:103
+#: lib/phoenix_kit_agent/telegram/card.ex:104
 #, elixir-autogen, elixir-format
 msgid "The data changed under the preview."
 msgstr ""
@@ -1678,19 +1678,19 @@ msgstr ""
 msgid "This button does not work any more."
 msgstr ""
 
-#: lib/phoenix_kit_agent/telegram/card.ex:139
+#: lib/phoenix_kit_agent/telegram/card.ex:140
 #: lib/phoenix_kit_agent/telegram/texts.ex:136
 #, elixir-autogen, elixir-format
 msgid "This change cannot be confirmed here. Open the site."
 msgstr ""
 
-#: lib/phoenix_kit_agent/telegram/card.ex:75
+#: lib/phoenix_kit_agent/telegram/card.ex:76
 #: lib/phoenix_kit_agent/telegram/texts.ex:133
 #, elixir-autogen, elixir-format
 msgid "This change is no longer available."
 msgstr ""
 
-#: lib/phoenix_kit_agent/telegram/card.ex:120
+#: lib/phoenix_kit_agent/telegram/card.ex:121
 #, elixir-autogen, elixir-format
 msgid "This change is too large to confirm here. Confirm it on the site."
 msgstr ""
@@ -1700,12 +1700,12 @@ msgstr ""
 msgid "This chat is not linked to an account."
 msgstr ""
 
-#: lib/phoenix_kit_agent/telegram/card.ex:193
+#: lib/phoenix_kit_agent/telegram/card.ex:194
 #, elixir-autogen, elixir-format
 msgid "…and %{count} more"
 msgstr ""
 
-#: lib/phoenix_kit_agent/telegram/card.ex:102
+#: lib/phoenix_kit_agent/telegram/card.ex:103
 #, elixir-autogen, elixir-format
 msgid "⌛ The time to confirm ran out. Ask again."
 msgstr ""
@@ -1715,23 +1715,23 @@ msgstr ""
 msgid "⏳ The agent is answering. Press again in a moment."
 msgstr ""
 
-#: lib/phoenix_kit_agent/telegram/card.ex:83
+#: lib/phoenix_kit_agent/telegram/card.ex:84
 #, elixir-autogen, elixir-format
 msgid "✅ Confirm"
 msgstr ""
 
-#: lib/phoenix_kit_agent/telegram/card.ex:100
+#: lib/phoenix_kit_agent/telegram/card.ex:101
 #, elixir-autogen, elixir-format
 msgid "✅ Done"
 msgstr ""
 
-#: lib/phoenix_kit_agent/telegram/card.ex:84
-#: lib/phoenix_kit_agent/telegram/card.ex:93
+#: lib/phoenix_kit_agent/telegram/card.ex:85
+#: lib/phoenix_kit_agent/telegram/card.ex:94
 #, elixir-autogen, elixir-format
 msgid "❌ Cancel"
 msgstr ""
 
-#: lib/phoenix_kit_agent/telegram/card.ex:101
+#: lib/phoenix_kit_agent/telegram/card.ex:102
 #, elixir-autogen, elixir-format
 msgid "❌ Cancelled"
 msgstr ""
@@ -1837,7 +1837,7 @@ msgstr ""
 msgid "Dictate"
 msgstr ""
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:540
+#: lib/phoenix_kit_agent/web/dock/panel.ex:543
 #, elixir-autogen, elixir-format
 msgid "Writing down what you said…"
 msgstr ""
