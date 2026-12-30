@@ -890,6 +890,12 @@ defmodule PhoenixKitAgent.Web.DockTest do
       for class <- ~w(max-sm:fixed max-sm:inset-x-2 max-sm:w-auto w-80),
           do: assert(has_element?(view, "#pk-agent-chat-list[class~='#{class}']"), class)
 
+      # From the panel's top, not from its place in the page (a stuck sticky header).
+      assert has_element?(
+               view,
+               "#pk-agent-chat-list[class~='max-sm:top-[calc(var(--pk-agent-top,4rem)+0.25rem)]'][class~='max-sm:mt-0']"
+             )
+
       # As high as the window under the header at most; the chats scroll in it.
       assert has_element?(
                view,
@@ -919,14 +925,19 @@ defmodule PhoenixKitAgent.Web.DockTest do
 
       for {selector, classes} <- [
             {"#pk-agent-composer", ~w(p-2 space-y-1)},
-            {"#pk-agent-input", ~w(min-h-11 max-h-20)},
-            {"#pk-agent-attachments", ~w(max-h-14 overflow-y-auto)},
-            {"#pk-agent-uploads", ~w(max-h-20)}
+            {"#pk-agent-input", ~w(min-h-11 max-h-16)},
+            {"#pk-agent-uploads", ~w(max-h-14)}
           ],
           class <- classes do
         assert has_element?(view, "#{selector}[class~='#{low}#{class}']"),
                selector <> " " <> class
       end
+
+      # Many files do not push the buttons out, in a low window or a high one.
+      assert has_element?(
+               view,
+               "#pk-agent-attachments[class~='max-h-[max(3.5rem,50dvh-17rem)]'].overflow-y-auto"
+             )
 
       # A very narrow window hides the caption, never the button's name.
       assert has_element?(

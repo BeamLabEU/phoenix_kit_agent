@@ -100,8 +100,10 @@ The panel starts 4rem from the top of the window, the height of core's header.
 A host whose header has another height sets the CSS variable `--pk-agent-top`
 on `:root` or `<body>` (`body { --pk-agent-top: 3rem }`).
 The message field grows with its text up to a quarter of the window's height;
-in a low window (a phone on its side, or with its keyboard open) the composer
-is tighter and its files scroll in a small height, so "Send" stays in view.
+in a low window (a phone on its side, say) the composer is tighter and its
+files scroll in a small height, so "Send" stays in view. A phone's keyboard
+makes the window low only where the browser resizes the layout viewport for it
+(`interactive-widget=resizes-content` in the host's viewport meta tag).
 
 A host that renders the widget (`PhoenixKitAgent.Web.Dock`) in a header of its
 own, over a page given to the panel, can ask for a **compact panel**: with the

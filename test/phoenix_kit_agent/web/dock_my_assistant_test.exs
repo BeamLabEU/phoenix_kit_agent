@@ -135,11 +135,8 @@ defmodule PhoenixKitAgent.Web.DockMyAssistantTest do
 
       assert has_element?(
                view,
-               "#pk-agent-settings[class*='max-h-[60dvh]'][class*='overflow-y-auto'][class*='shrink-0']"
+               "#pk-agent-settings[class*='max-h-[60dvh]'][class*='overflow-y-auto'][class~='shrink']"
              )
-
-      # On a phone it gives way before the composer's buttons leave the window.
-      assert has_element?(view, "#pk-agent-settings[class~='max-lg:shrink']")
     end
 
     test "nothing in it is about another user", ctx do

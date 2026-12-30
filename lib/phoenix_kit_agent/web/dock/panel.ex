@@ -50,9 +50,10 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
 
   The panel starts under a header as high as core's; a host whose header has
   another height sets the CSS variable `--pk-agent-top` (`4rem` when unset).
-  In a low window (`max-height: 30rem`: a phone on its side, or with its
-  keyboard open) the composer is tighter and its files scroll in a small
-  height, so that "Send" stays in view.
+  In a low window (`max-height: 30rem`: a phone on its side, say) the composer
+  is tighter and its files scroll in a small height, so that "Send" stays in
+  view. A phone's keyboard makes the window low only where the browser resizes
+  the layout viewport for it (`interactive-widget=resizes-content`).
   """
 
   use Phoenix.Component
@@ -168,11 +169,11 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
         </header>
 
         <%!-- The settings region: capped, so that it never pushes the chat out;
-             it scrolls inside. Below lg it shrinks before the composer is pushed out --%>
+             it scrolls inside, and shrinks before the composer is pushed out --%>
         <div
           :if={@instructions_form}
           id="pk-agent-settings"
-          class="max-h-[60dvh] shrink-0 max-lg:shrink overflow-y-auto overscroll-contain"
+          class="max-h-[60dvh] shrink overflow-y-auto overscroll-contain"
         >
           <MyAssistant.my_assistant :if={@my_assistant} data={@my_assistant} />
           <.form
@@ -340,9 +341,9 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
       </div>
       <%!-- Escape here too: Safari does not focus a clicked "⋯", the list gets the focus.
            On a narrow window the list is laid out from the window's edges, not from its
-           button, which may stand anywhere in a host's header; its top is left to the
-           button's place. A header that contains its fixed children (a backdrop-filter, a
-           transform) is as wide as the window, so the edges are the same --%>
+           button, which may stand anywhere in a host's header, and starts where the panel
+           does. The top is given: without one a fixed child of a stuck sticky header is
+           laid out where the header would be unstuck --%>
       <div
         id="pk-agent-chat-list"
         tabindex="0"
@@ -351,7 +352,8 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
         class={[
           "dropdown-content z-[100] mt-3 w-80 max-w-[95vw] card bg-base-100 shadow-xl border border-base-200",
           "max-h-[calc(100dvh-var(--pk-agent-top,4rem)-1rem)]",
-          "max-sm:fixed max-sm:inset-x-2 max-sm:w-auto max-sm:max-w-none"
+          "max-sm:fixed max-sm:inset-x-2 max-sm:w-auto max-sm:max-w-none",
+          "max-sm:top-[calc(var(--pk-agent-top,4rem)+0.25rem)] max-sm:mt-0"
         ]}
       >
         <div class="p-2">
@@ -488,10 +490,12 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
       phx-change="composer_change"
       class="border-t border-base-300 p-3 space-y-2 [@media(max-height:30rem)]:p-2 [@media(max-height:30rem)]:space-y-1"
     >
+      <%!-- The files get what the text and the upload progress (a quarter of the window
+           each at most) leave, one row at least --%>
       <ul
         :if={@unsent != []}
         id="pk-agent-attachments"
-        class="flex flex-wrap gap-1.5 [@media(max-height:30rem)]:max-h-14 [@media(max-height:30rem)]:overflow-y-auto"
+        class="flex flex-wrap gap-1.5 max-h-[max(3.5rem,50dvh-17rem)] overflow-y-auto"
       >
         <.attachment_chip :for={attachment <- @unsent} attachment={attachment} />
       </ul>
@@ -513,7 +517,7 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
         aria-label={gettext("Message")}
         class={[
           "textarea textarea-sm w-full resize-none text-sm [field-sizing:content] max-h-[min(12rem,25dvh)]",
-          "[@media(max-height:30rem)]:min-h-11 [@media(max-height:30rem)]:max-h-20"
+          "[@media(max-height:30rem)]:min-h-11 [@media(max-height:30rem)]:max-h-16"
         ]}
       ></textarea>
       <%!-- The manager listens on the element it is placed in, where the file input is.
@@ -530,7 +534,7 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
           dropzone={false}
           max_concurrent={3}
           remember_scope={@user_uuid}
-          class="max-lg:max-h-[25dvh] [@media(max-height:30rem)]:max-h-20 overflow-y-auto"
+          class="max-lg:max-h-[25dvh] [@media(max-height:30rem)]:max-h-14 overflow-y-auto"
         />
         <div class="flex items-center gap-2">
           <label
