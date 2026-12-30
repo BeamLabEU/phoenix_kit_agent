@@ -125,7 +125,8 @@ When the panel is closed the page gets a `pk-agent:close` event on `window`
 (`event.detail` is empty), once per close: by the panel's close button or by
 anything else that takes the class `pk-dock-open` off `<body>`
 (`AdminDock.close/0`, a script of the host). A page that loads with the panel
-closed gets none.
+closed gets none. A panel closed by a script stays closed until it is opened
+again or the page is reloaded: only a close by the button is remembered.
 
 The tools called from the panel get the user's locale and the endpoint's URL as
 their request context, and the client address only when the host's LiveView

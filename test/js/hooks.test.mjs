@@ -190,6 +190,9 @@ function dockState({stored = {}, onBody = []} = {}) {
     // Whatever else takes the class away: a host's script, `AdminDock.close/0`.
     elsewhere() { classes.delete(OPEN); seen() },
     patch() { hook.updated(); seen() },
+    // What the last join told the server of the panel.
+    restored: () => pushed.filter(([name]) => name === "restore").at(-1)[1].open,
+    rejoin() { hook.reconnected(); seen() },
     destroy() { hook.destroyed() },
     told: () => events.map((event) => {
       assert.ok(event instanceof CustomEvent)
@@ -224,6 +227,18 @@ test("each close is told, also one the panel's button did not make", () => {
   assert.deepEqual(rig.told(), ["pk-agent:close"])
   rig.button()
   assert.deepEqual(rig.told(), ["pk-agent:close", "pk-agent:close"])
+})
+
+test("a close by a script holds over a re-join, and the first join still opens what was open", () => {
+  const rig = dockState({stored: {open: true}})
+  assert.equal(rig.restored(), true)
+  rig.rejoin()
+  assert.equal(rig.restored(), true)
+  rig.elsewhere()
+  rig.rejoin()
+  assert.equal(rig.restored(), false)
+  assert.ok(!rig.classes.has(OPEN))
+  assert.deepEqual(rig.told(), ["pk-agent:close"])
 })
 
 test("a panel that is closed when the page loads tells nothing", () => {

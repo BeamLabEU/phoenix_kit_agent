@@ -630,7 +630,8 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
         restore() {
           const state = this.read()
           this.pushEvent("restore", {
-            open: state.open === true,
+            // A close by a script is not in the memory: `apply()` ran, the class tells.
+            open: state.open === true && document.body.classList.contains("pk-dock-open"),
             conversation_uuid: typeof state.conversation_uuid === "string" ? state.conversation_uuid : null
           })
         },
