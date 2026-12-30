@@ -876,6 +876,29 @@ defmodule PhoenixKitAgent.Web.DockTest do
       refute html =~ "[&amp;_a]:break-all"
     end
 
+    test "the panel starts under the host's header, whose height a CSS variable names", ctx do
+      view = dock(ctx)
+      assert has_element?(view, "#pk-agent-panel[class*='top-[var(--pk-agent-top,4rem)]']")
+
+      # Nothing else of the panel repeats the height of core's header.
+      refute render(view) =~ ~r/\btop-16\b/
+    end
+
+    test "on a narrow window the list of chats is laid out from the window's edges", ctx do
+      view = dock(ctx)
+
+      for class <- ~w(max-sm:fixed max-sm:inset-x-2 max-sm:w-auto w-80),
+          do: assert(has_element?(view, "#pk-agent-chat-list[class~='#{class}']"), class)
+
+      # As high as the window under the header at most; the chats scroll in it.
+      assert has_element?(
+               view,
+               "#pk-agent-chat-list[class*='max-h-[calc(100dvh-var(--pk-agent-top,4rem)-1rem)]']"
+             )
+
+      assert has_element?(view, "#pk-agent-chats.min-h-0.overflow-y-auto")
+    end
+
     test "on a touch screen the panel's buttons are at least 44 px both ways", ctx do
       chat = conversation_fixture(ctx.user, %{title: "Touch"})
       view = dock(ctx)

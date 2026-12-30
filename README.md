@@ -96,6 +96,10 @@ the text (not on a touch screen without a mouse: it would bring the keyboard
 back). A chat's "Rename" and "Archive" are behind its "⋯" at every width, so
 on a desktop they take two clicks.
 
+The panel starts 4rem from the top of the window, the height of core's header.
+A host whose header has another height sets the CSS variable `--pk-agent-top`
+on `:root` or `<body>` (`body { --pk-agent-top: 3rem }`).
+
 A host that renders the widget (`PhoenixKitAgent.Web.Dock`) in a header of its
 own, over a page given to the panel, can ask for a **compact panel**: with the
 class `pk-agent-compact` on `<body>` the panel has no header bar, and its

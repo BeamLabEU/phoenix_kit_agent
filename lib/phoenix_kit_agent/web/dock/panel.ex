@@ -45,6 +45,9 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
   `(pointer: coarse)` the panel's buttons are at least 44 px both ways. When
   "Send" gives its place to "Stop", focus on it moves to the text (not on a
   touch screen without a mouse, where that would bring the keyboard back).
+
+  The panel starts under a header as high as core's; a host whose header has
+  another height sets the CSS variable `--pk-agent-top` (`4rem` when unset).
   """
 
   use Phoenix.Component
@@ -139,7 +142,7 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
         aria-label={gettext("AI assistant")}
         class={[
           "hidden [.pk-dock-open_&]:flex flex-col outline-none",
-          "fixed top-16 bottom-0 right-0 z-40 w-[var(--pk-dock-width,25rem)]",
+          "fixed top-[var(--pk-agent-top,4rem)] bottom-0 right-0 z-40 w-[var(--pk-dock-width,25rem)]",
           "max-lg:left-0 max-lg:w-auto",
           "bg-base-100 border-l border-base-300 max-lg:border-l-0"
         ]}
@@ -330,13 +333,21 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
       >
         <.icon name="hero-sparkles" class="w-5 h-5" />
       </div>
-      <%!-- Escape here too: Safari does not focus a clicked "⋯", the list gets the focus --%>
+      <%!-- Escape here too: Safari does not focus a clicked "⋯", the list gets the focus.
+           On a narrow window the list is laid out from the window's edges, not from its
+           button, which may stand anywhere in a host's header; its top is left to the
+           button's place. A header that contains its fixed children (a backdrop-filter, a
+           transform) is as wide as the window, so the edges are the same --%>
       <div
         id="pk-agent-chat-list"
         tabindex="0"
         phx-keydown={close_all_chat_actions()}
         phx-key="Escape"
-        class="dropdown-content z-[100] mt-3 w-80 max-w-[95vw] card bg-base-100 shadow-xl border border-base-200"
+        class={[
+          "dropdown-content z-[100] mt-3 w-80 max-w-[95vw] card bg-base-100 shadow-xl border border-base-200",
+          "max-h-[calc(100dvh-var(--pk-agent-top,4rem)-1rem)]",
+          "max-sm:fixed max-sm:inset-x-2 max-sm:w-auto max-sm:max-w-none"
+        ]}
       >
         <div class="p-2">
           <button
@@ -348,7 +359,7 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
             <.icon name="hero-plus" class="w-4 h-4" /> {gettext("New chat")}
           </button>
         </div>
-        <ul id="pk-agent-chats" class="menu menu-sm w-full max-h-96 overflow-y-auto flex-nowrap p-2 pt-0">
+        <ul id="pk-agent-chats" class="menu menu-sm w-full min-h-0 max-h-96 overflow-y-auto flex-nowrap p-2 pt-0">
           <li :if={@chats == []} class="px-3 py-2 text-xs opacity-60">{gettext("No chats yet.")}</li>
           <%!-- flex-nowrap: the menu's wrapping <li> would size the row to its longest title --%>
           <li :for={chat <- @chats} id={"pk-agent-chat-#{chat.uuid}"} class="group flex-nowrap">
