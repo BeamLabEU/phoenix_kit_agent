@@ -457,6 +457,114 @@ test("the screen is asked at each key, so a keyboard attached later counts", () 
   assert.equal(sent, 1)
 })
 
+// The field with its layout: two rows are 56 px (a line is 20), its CSS lets it
+// grow to 190; `lines` is what its text takes, `width` 0 is a hidden panel.
+function field({fieldSizing = false, width = 300} = {}) {
+  environment()
+  if (fieldSizing) globalThis.CSS = {supports: (name, value) => name === "field-sizing" && value === "content"}
+  else delete globalThis.CSS
+  let resized = null
+  globalThis.ResizeObserver = class {
+    constructor(fn) { resized = fn }
+    observe() {}
+    disconnect() { resized = null }
+  }
+  const def = load("HOOK_COMPOSER")
+  const on = listeners()
+  const pushed = {}
+  const form = {
+    style: {},
+    offsetHeight: 116,
+    addEventListener() {},
+    querySelector: () => null
+  }
+  let lines = 1
+  const el = {
+    style: {height: ""},
+    value: "",
+    form,
+    clientWidth: width,
+    addEventListener: on.add,
+    focus() {},
+    setSelectionRange() {},
+    get clientHeight() {
+      if (this.clientWidth === 0) return 0
+      const set = this.style.height === "" ? 56 : parseFloat(this.style.height) - 2
+      return Math.min(190, Math.max(56, set))
+    },
+    get offsetHeight() { return this.clientWidth === 0 ? 0 : this.clientHeight + 2 },
+    get scrollHeight() {
+      if (this.clientWidth === 0) return 0
+      assert.equal(form.style.minHeight, "116px", "the form keeps its height while the field is measured")
+      return Math.max(this.clientHeight, lines * 20 + 16)
+    }
+  }
+  const hook = Object.assign(Object.create(def), {el, handleEvent: (name, fn) => { pushed[name] = fn }})
+  hook.mounted()
+  return {
+    el,
+    // The text now takes `count` lines, however it came there.
+    takes(count) { lines = count },
+    type(count) { lines = count; on.fire("input") },
+    push: (name, payload) => pushed[name](payload),
+    resize(to) { el.clientWidth = to; if (resized) resized() },
+    destroy() { hook.destroyed(); return resized },
+    height() { assert.equal(form.style.minHeight || "", ""); return el.style.height }
+  }
+}
+
+test("without field-sizing the text's field grows as it is written and shrinks back", () => {
+  const rig = field()
+  rig.type(2)
+  assert.equal(rig.height(), "", "two lines fit in the two rows")
+  rig.type(5)
+  assert.equal(rig.height(), "118px")
+  rig.type(3)
+  assert.equal(rig.height(), "78px")
+  rig.type(1)
+  assert.equal(rig.height(), "")
+})
+
+test("the field grows for dictated words and is two rows again once the message is sent", () => {
+  const rig = field()
+  rig.takes(6)
+  rig.push("pk-agent:dictated", {text: "a long dictated message"})
+  assert.equal(rig.el.value, "a long dictated message")
+  assert.equal(rig.height(), "138px")
+  rig.takes(1)
+  rig.push("pk-agent:sent")
+  assert.equal(rig.el.value, "")
+  assert.equal(rig.height(), "")
+})
+
+test("a text that was there before, or in a hidden panel, is measured once the field has a width", () => {
+  const rig = field({width: 0})
+  rig.type(4)
+  assert.equal(rig.height(), "")
+  rig.resize(300)
+  assert.equal(rig.height(), "98px")
+  // A narrower panel wraps the text anew.
+  rig.takes(7)
+  rig.resize(200)
+  assert.equal(rig.height(), "158px")
+  // A change of the height alone (its own) is not measured again.
+  rig.takes(2)
+  rig.resize(200)
+  assert.equal(rig.height(), "158px")
+  assert.equal(rig.destroy(), null)
+})
+
+test("a browser with field-sizing is left to it", () => {
+  const rig = field({fieldSizing: true})
+  rig.type(6)
+  assert.equal(rig.height(), "")
+  rig.push("pk-agent:dictated", {text: "words"})
+  rig.push("pk-agent:sent")
+  assert.equal(rig.height(), "")
+  assert.equal(rig.destroy(), null)
+  delete globalThis.CSS
+})
+
 // ── .Turn ───────────────────────────────────────────────────────────
 
 // `turn`: the ref of the turn shown, or null for none.
