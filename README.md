@@ -121,6 +121,12 @@ does not produce another `done` and `start`. A page that starts listening late
 reads the state now from
 `#pk-agent-turn[data-running]` (`"true"` / `"false"`; `data-turn` is the turn).
 
+When the panel is closed the page gets a `pk-agent:close` event on `window`
+(`event.detail` is empty), once per close: by the panel's close button or by
+anything else that takes the class `pk-dock-open` off `<body>`
+(`AdminDock.close/0`, a script of the host). A page that loads with the panel
+closed gets none.
+
 The tools called from the panel get the user's locale and the endpoint's URL as
 their request context, and the client address only when the host's LiveView
 socket passes `:peer_data` and `:x_headers` in its `connect_info`.

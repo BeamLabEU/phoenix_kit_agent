@@ -1662,7 +1662,12 @@ defmodule PhoenixKitAgent.Web.DockTest do
       File.mkdir_p!(dir)
       on_exit(fn -> File.rm_rf(dir) end)
 
-      hooks = [{"HOOK_FEED", ".Feed"}, {"HOOK_COMPOSER", ".Composer"}, {"HOOK_TURN", ".Turn"}]
+      hooks = [
+        {"HOOK_DOCK", ".DockState"},
+        {"HOOK_FEED", ".Feed"},
+        {"HOOK_COMPOSER", ".Composer"},
+        {"HOOK_TURN", ".Turn"}
+      ]
 
       for {env, name} <- hooks do
         File.write!(Path.join(dir, env), hook_script(view, name))
