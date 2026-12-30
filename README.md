@@ -98,7 +98,9 @@ on a desktop they take two clicks.
 
 The panel starts 4rem from the top of the window, the height of core's header.
 A host whose header has another height sets the CSS variable `--pk-agent-top`
-on `:root` or `<body>` (`body { --pk-agent-top: 3rem }`).
+on `:root` or `<body>` (`body { --pk-agent-top: 3rem }`). The header is taken to
+stand at the top of the window: with something above a sticky header the panel,
+and on a phone the list of chats, open over it until the page is scrolled.
 The message field grows with its text up to a quarter of the window's height;
 in a low window (a phone on its side, say) the composer is tighter and its
 files scroll in a small height, so "Send" stays in view. A phone's keyboard

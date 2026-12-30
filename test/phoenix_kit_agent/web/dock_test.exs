@@ -939,6 +939,9 @@ defmodule PhoenixKitAgent.Web.DockTest do
                "#pk-agent-attachments[class~='max-h-[max(3.5rem,50dvh-17rem)]'].overflow-y-auto"
              )
 
+      # Nor does a long upload progress, on a desktop too.
+      assert has_element?(view, "#pk-agent-uploads[class~='max-h-[25dvh]']")
+
       # A very narrow window hides the caption, never the button's name.
       assert has_element?(
                view,

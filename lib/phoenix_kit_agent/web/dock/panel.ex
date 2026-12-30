@@ -534,7 +534,7 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
           dropzone={false}
           max_concurrent={3}
           remember_scope={@user_uuid}
-          class="max-lg:max-h-[25dvh] [@media(max-height:30rem)]:max-h-14 overflow-y-auto"
+          class="max-h-[25dvh] [@media(max-height:30rem)]:max-h-14 overflow-y-auto"
         />
         <div class="flex items-center gap-2">
           <label
