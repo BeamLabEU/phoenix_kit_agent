@@ -442,7 +442,10 @@ config :phoenix_kit_agent, prompt_addendum: {MyApp.Agent, :prompt}
 
 # Optional: what the host says of the page the chat panel is open on (the
 # number of the order shown there, say). `Mod.fun(path, scope)` — the page's
-# path and the scope of the user's browser session (the role it acts as);
+# path and the scope of the user's browser session (the role it acts as) — or
+# `Mod.fun(path, scope, turn)` when it is exported with three arguments: `turn`
+# is `%{turn_ref:, conversation_uuid:}`, and a tool the turn calls gets the same
+# ref as `ctx.request_id`, so a host can tell which page a call was asked from;
 # returns a string (cut to 200 characters, on one line) or nil, and tells only
 # what that scope may see. An exception or a result that is not a string skips
 # it; the log names the reason only, never the path or the text. It is called
