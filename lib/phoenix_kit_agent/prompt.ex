@@ -56,7 +56,13 @@ defmodule PhoenixKitAgent.Prompt do
   wins over one of two), `turn` being `%{turn_ref:, conversation_uuid:}`: the
   turn that starts — its ref is what its tools get as `request_id` — and its
   chat, so that a host can tie a tool call to the page it was asked from when
-  several tabs are open. The host decides what to tell, and tells only what
+  several tabs are open. Both are `nil` when `build/1` is called outside a
+  turn, and no message of the turn is stored yet when the hook is called. The
+  ref is the `request_id` of the turn's own calls, a write's dry run included;
+  a write the user confirms, and "Ask again", run under the click's
+  `request_id`. The confirmed write has `ctx.confirmation_uuid`: the `tool`
+  message with it names the `assistant_message_uuid` of the message that has
+  the `turn_ref`. The host decides what to tell, and tells only what
   that scope may see. The result is a string — put on one line (control and
   line-separator characters become spaces), trimmed and cut to 200 characters
   — or `nil`. An exception, an exit, a result that is not a string (or not

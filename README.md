@@ -443,9 +443,10 @@ config :phoenix_kit_agent, prompt_addendum: {MyApp.Agent, :prompt}
 # Optional: what the host says of the page the chat panel is open on (the
 # number of the order shown there, say). `Mod.fun(path, scope)` — the page's
 # path and the scope of the user's browser session (the role it acts as) — or
-# `Mod.fun(path, scope, turn)` when it is exported with three arguments: `turn`
-# is `%{turn_ref:, conversation_uuid:}`, and a tool the turn calls gets the same
-# ref as `ctx.request_id`, so a host can tell which page a call was asked from;
+# `Mod.fun(path, scope, turn)` when it is exported with three arguments, also
+# when both are exported: `turn` is `%{turn_ref:, conversation_uuid:}`, and a tool
+# the turn calls gets the same ref as `ctx.request_id`, so a host can tell which
+# page a call was asked from (a write the user confirms: see below);
 # returns a string (cut to 200 characters, on one line) or nil, and tells only
 # what that scope may see. An exception or a result that is not a string skips
 # it; the log names the reason only, never the path or the text. It is called
@@ -453,6 +454,13 @@ config :phoenix_kit_agent, prompt_addendum: {MyApp.Agent, :prompt}
 # no timeout: keep it fast.
 config :phoenix_kit_agent, page_context: {MyApp.Agent, :page_context}
 ```
+
+The `turn_ref` is the `request_id` of the turn's own calls, a write's preview (dry
+run) included. A write the user confirms, and "Ask again", run later under the
+click's own `request_id`; the confirmed write has `ctx.confirmation_uuid`, and
+leads back to the turn: the chat's `tool` message with that `confirmation_uuid`
+names its `assistant_message_uuid`, and that message has the `turn_ref`. No
+message of the turn is stored yet when `page_context` is called.
 
 The system prompt of a turn is, in this order: the module's prompt (Settings →
 AI Agent) and the module's fixed rule for writes, the host's addendum, the admin's prompt for the user, the user's
