@@ -865,6 +865,17 @@ defmodule PhoenixKitAgent.Web.DockTest do
       refute has_element?(view, "#pk-agent-turn[data-turn]")
     end
 
+    test "a link in an answer breaks between words, inside one only when it must" do
+      html =
+        render_component(&Dock.Components.feed_message/1,
+          id: "m",
+          message: %Message{role: "assistant", content: "See [the docs](https://example.org/x)."}
+        )
+
+      assert html =~ "[&amp;_a]:[overflow-wrap:anywhere]"
+      refute html =~ "[&amp;_a]:break-all"
+    end
+
     test "on a touch screen the panel's buttons are at least 44 px both ways", ctx do
       chat = conversation_fixture(ctx.user, %{title: "Touch"})
       view = dock(ctx)

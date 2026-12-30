@@ -49,7 +49,7 @@ defmodule PhoenixKitAgent.Web.Dock.Components do
       id={@id}
       data-role="assistant"
       class={[
-        "text-sm break-words space-y-2 [&_a]:break-all",
+        "text-sm break-words space-y-2 [&_a]:[overflow-wrap:anywhere]",
         blank?(@message.content) && "hidden"
       ]}
     >
