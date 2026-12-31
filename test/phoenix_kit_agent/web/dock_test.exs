@@ -887,7 +887,8 @@ defmodule PhoenixKitAgent.Web.DockTest do
     test "on a narrow window the list of chats is laid out from the window's edges", ctx do
       view = dock(ctx)
 
-      for class <- ~w(max-sm:fixed max-sm:inset-x-2 max-sm:w-auto w-80),
+      # Important, or daisyUI before 5.3 keeps the list absolute and a few pixels wide.
+      for class <- ~w(max-sm:fixed! max-sm:inset-x-2 max-sm:w-auto w-80),
           do: assert(has_element?(view, "#pk-agent-chat-list[class~='#{class}']"), class)
 
       # From the panel's top, not from its place in the page (a stuck sticky header).

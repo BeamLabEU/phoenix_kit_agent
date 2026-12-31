@@ -343,7 +343,8 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
            On a narrow window the list is laid out from the window's edges, not from its
            button, which may stand anywhere in a host's header, and starts where the panel
            does. The top is given: without one a fixed child of a stuck sticky header is
-           laid out where the header would be unstuck --%>
+           laid out where the header would be unstuck. `fixed!`, as before daisyUI 5.3
+           `.dropdown .dropdown-content` outweighs a single class --%>
       <div
         id="pk-agent-chat-list"
         tabindex="0"
@@ -352,7 +353,7 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
         class={[
           "dropdown-content z-[100] mt-3 w-80 max-w-[95vw] card bg-base-100 shadow-xl border border-base-200",
           "max-h-[calc(100dvh-var(--pk-agent-top,4rem)-1rem)]",
-          "max-sm:fixed max-sm:inset-x-2 max-sm:w-auto max-sm:max-w-none",
+          "max-sm:fixed! max-sm:inset-x-2 max-sm:w-auto max-sm:max-w-none",
           "max-sm:top-[calc(var(--pk-agent-top,4rem)+0.25rem)] max-sm:mt-0"
         ]}
       >
