@@ -149,6 +149,7 @@ function dockState({stored = {}, onBody = []} = {}) {
   const classes = new Set(onBody)
   const events = []
   const pushed = []
+  const handlers = {}
   const on = listeners()
   let watching = null
   globalThis.MutationObserver = class {
@@ -170,7 +171,9 @@ function dockState({stored = {}, onBody = []} = {}) {
   const def = load("HOOK_DOCK")
   const el = {dataset: {storageKey: "pk-agent-dock:u"}, addEventListener: on.add}
   const hook = Object.assign(Object.create(def), {
-    el, handleEvent() {}, pushEvent: (name, payload) => pushed.push([name, payload])
+    el,
+    handleEvent: (name, fn) => { handlers[name] = fn },
+    pushEvent: (name, payload) => pushed.push([name, payload])
   })
   hook.mounted()
   const seen = () => { if (watching) watching.fn([]) }
@@ -190,6 +193,8 @@ function dockState({stored = {}, onBody = []} = {}) {
     // Whatever else takes the class away: a host's script, `AdminDock.close/0`.
     elsewhere() { classes.delete(OPEN); seen() },
     patch() { hook.updated(); seen() },
+    // The server keeps the panel and the chosen chat in the browser.
+    store(patch) { handlers["pk-agent:store"](patch) },
     // What the last join told the server of the panel.
     restored: () => pushed.filter(([name]) => name === "restore").at(-1)[1].open,
     rejoin() { hook.reconnected(); seen() },
@@ -239,6 +244,30 @@ test("a close by a script holds over a re-join, and the first join still opens w
   assert.equal(rig.restored(), false)
   assert.ok(!rig.classes.has(OPEN))
   assert.deepEqual(rig.told(), ["pk-agent:close"])
+})
+
+test("the server's word that the panel is open does not undo a close by a script", () => {
+  const rig = dockState({stored: {open: true}})
+  rig.elsewhere()
+  // The open chat is archived from the list in the header, say.
+  rig.store({open: true, conversation_uuid: null})
+  rig.patch()
+  assert.ok(!rig.classes.has(OPEN))
+  assert.deepEqual(rig.told(), ["pk-agent:close"])
+})
+
+test("a panel opened by the user is kept open, whichever comes first: the class or the server", () => {
+  for (const serverFirst of [true, false]) {
+    const rig = dockState()
+    if (serverFirst) rig.store({open: true})
+    rig.open()
+    if (!serverFirst) rig.store({open: true})
+    // Gone and put back before the observer looked: no close.
+    rig.classes.delete(OPEN)
+    rig.patch()
+    assert.ok(rig.classes.has(OPEN))
+    assert.deepEqual(rig.told(), [])
+  }
 })
 
 test("a panel that is closed when the page loads tells nothing", () => {

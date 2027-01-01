@@ -1003,7 +1003,8 @@ defmodule PhoenixKitAgent.Web.Dock do
   defp upload_owner(socket), do: socket.assigns[:user_uuid]
 
   # A finished upload goes to `Attachments.add/4` off this process; its
-  # assembled file is kept (`:postpone`) until `add/4` is done with it. An
+  # assembled file is kept (`:postpone`), under a name core gives this entry
+  # alone, until `add/4` is done with it and `drop_entry/2` takes it off. An
   # entry whose file is not whole (`{:error, :incomplete_upload}`) is dropped
   # by `ResumableUpload.consume/3`; the manager sends it again.
   defp progress(:files, %{done?: true} = entry, %{assigns: %{active?: true}} = socket) do
@@ -1091,10 +1092,12 @@ defmodule PhoenixKitAgent.Web.Dock do
   end
 
   # Core names an assembled file after its owner, name, size and time, so two
-  # entries of the same file share it, and the first one done releases it
-  # (`drop_entry/2`) while the other's `add/4` may still read it: each `add/4`
-  # reads its own link to it (a copy where the two directories are on
-  # different file systems) in a private scratch directory, removed after.
+  # entries of the same file share it. It hands each entry a name of its own, but
+  # the shared file itself where its directory takes no hard links, and then
+  # the first one done releases it (`drop_entry/2`) while the other's `add/4` may
+  # still read it: each `add/4` reads its own link to it (a copy where the two
+  # directories are on different file systems) in a private scratch directory,
+  # removed after.
   defp own_link(path) do
     case Work.create() do
       {:ok, dir} ->

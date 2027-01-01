@@ -9,6 +9,7 @@ defmodule PhoenixKitAgent.MigrationsTest do
 
   use PhoenixKitAgent.DataCase, async: false
 
+  alias PhoenixKit.Migrations.ModuleChain
   alias PhoenixKitAgent.Migrations
   alias PhoenixKitAgent.Test.SchemaMigration
 
@@ -90,6 +91,21 @@ defmodule PhoenixKitAgent.MigrationsTest do
       assert Migrations.current_version() == 3
       assert marker() == "pk_agent_schema:3"
       assert existing_tables() == Enum.sort(@tables)
+      assert Migrations.migrated_version_runtime() == 3
+    end
+
+    # `0` would have `mix phoenix_kit.update` write a migration that installs the
+    # chain anew, and its rollback drops the chats.
+    test "a version that cannot be read raises, it is not 0" do
+      Repo.transaction(fn ->
+        # The transaction is aborted: every later query of it is refused.
+        {:error, _} = Repo.query("SELECT 1/0", [], log: false)
+
+        assert_raise ModuleChain.UnreadableError, fn ->
+          Migrations.migrated_version_runtime()
+        end
+      end)
+
       assert Migrations.migrated_version_runtime() == 3
     end
 
@@ -377,6 +393,7 @@ defmodule PhoenixKitAgent.MigrationsTest do
     end
 
     test "an invalid prefix is refused" do
+      assert_raise ArgumentError, fn -> Migrations.migrated_version_runtime(prefix: "a b") end
       assert_raise ArgumentError, fn -> Migrations.up_statements("bad prefix; DROP", 1) end
     end
 

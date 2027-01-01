@@ -18,6 +18,7 @@ defmodule PhoenixKitAgent.Web.DockTest do
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.PubSub.Manager, as: PubSub
   alias PhoenixKit.Settings
+  alias PhoenixKit.Test.CSP
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Permissions
   alias PhoenixKit.Users.Roles
@@ -129,6 +130,12 @@ defmodule PhoenixKitAgent.Web.DockTest do
     file_input(view, "#pk-agent-composer", :files, [
       %{name: name, content: content, type: type, last_modified: @modified}
     ])
+  end
+
+  # The files with an upload's bytes beside `path`: core's empty `.done` marker
+  # (the file was taken) is none.
+  defp upload_files(path) do
+    path |> Path.dirname() |> File.ls!() |> Enum.reject(&String.ends_with?(&1, ".done"))
   end
 
   defp upload_entries(view), do: :sys.get_state(view.pid).socket.assigns.uploads.files.entries
@@ -1727,6 +1734,9 @@ defmodule PhoenixKitAgent.Web.DockTest do
       nonces = LazyHTML.attribute(scripts, "nonce")
 
       assert nonces == List.duplicate("n-123", 5)
+
+      # Nor is any other inline tag of the panel without it, core's included.
+      CSP.assert_nonced(render(view), "n-123")
     end
 
     test "without a nonce the hook scripts carry no nonce attribute", ctx do
@@ -2018,7 +2028,7 @@ defmodule PhoenixKitAgent.Web.DockTest do
       assert [%Attachment{filename: "kept.txt", status: "ready"}] = attachments_of(ctx.chat)
       # `add/4` was done with it, which took the entry and the file off.
       assert upload_entries(view) == []
-      refute File.exists?(path)
+      assert upload_files(path) == []
     end
 
     test "a file for which no chat can be made is dropped from the uploads", ctx do
@@ -2163,6 +2173,8 @@ defmodule PhoenixKitAgent.Web.DockTest do
       await_files(view)
 
       refute File.exists?(path)
+      # Nor is it left under the name core gives the entry (`….taking`).
+      assert upload_files(path) == []
     end
 
     test "an entry reported done with a partial file is not added, and the panel lives on", ctx do

@@ -60,7 +60,8 @@ defmodule PhoenixKitAgent.Migrations do
   ## Version marker
 
   `COMMENT ON TABLE phoenix_kit_agent_conversations IS 'pk_agent_schema:<N>'`.
-  No table, or one without a `pk_agent_schema:` comment, reads as version 0.
+  No table, or one without a `pk_agent_schema:` comment, reads as version 0; a
+  marker that cannot be read raises (`PhoenixKit.Migrations.ModuleChain`).
 
   ## Idempotency and rollback
 
@@ -80,11 +81,12 @@ defmodule PhoenixKitAgent.Migrations do
 
   use Ecto.Migration
 
+  alias PhoenixKit.Migrations.ModuleChain
   alias PhoenixKit.Migrations.Postgres.Helpers
 
   @current_version 3
   @default_prefix "public"
-  @marker_prefix "pk_agent_schema:"
+  @marker [marker_prefix: "pk_agent_schema:"]
   @version_table "phoenix_kit_agent_conversations"
 
   # The values of `phoenix_kit_agent_messages.tool_outcome`, by version.
@@ -151,26 +153,19 @@ defmodule PhoenixKitAgent.Migrations do
   `repo()`. No rescue: a version that cannot be read aborts the migration.
   """
   @spec migrated_version(keyword() | map()) :: non_neg_integer()
-  def migrated_version(opts \\ []) do
-    opts = with_defaults(opts, @current_version)
-    read_version(repo(), opts.prefix)
-  end
+  def migrated_version(opts \\ []),
+    do: ModuleChain.migrated_version(@version_table, opts, @marker)
 
   @doc """
   The installed version, read outside a migration (what `mix phoenix_kit.update`
-  calls) through PhoenixKit's configured repo. An invalid prefix raises; a
-  database that cannot be reached reads as `0`, which only costs a redundant
-  migration file because `up/1` re-reads the version before it changes
-  anything.
+  calls) through PhoenixKit's configured repo. An invalid prefix raises, and so
+  does a version that cannot be read (`ModuleChain.UnreadableError`), never
+  `0`: `0` means "not installed here", and the update answers it with a
+  migration that installs the chain, whose rollback drops every chat.
   """
   @spec migrated_version_runtime(keyword() | map()) :: non_neg_integer()
-  def migrated_version_runtime(opts \\ []) do
-    opts = with_defaults(opts, @current_version)
-    read_version(PhoenixKit.RepoHelper.repo(), opts.prefix)
-  rescue
-    e in ArgumentError -> reraise e, __STACKTRACE__
-    _ -> 0
-  end
+  def migrated_version_runtime(opts \\ []),
+    do: ModuleChain.migrated_version_runtime(@version_table, opts, @marker)
 
   @doc """
   The SQL `up/1` runs, as data. `target` is how far to go (default
@@ -183,7 +178,7 @@ defmodule PhoenixKitAgent.Migrations do
 
   def up_statements(prefix, target) when is_integer(target) and target >= 0 do
     validate_target!(target)
-    prefix = valid_prefix!(prefix)
+    prefix = ModuleChain.prefix!(prefix)
 
     if target == 0 do
       []
@@ -202,7 +197,7 @@ defmodule PhoenixKitAgent.Migrations do
 
   def down_statements(prefix, target) when is_integer(target) and target >= 0 do
     validate_target!(target)
-    prefix = valid_prefix!(prefix)
+    prefix = ModuleChain.prefix!(prefix)
 
     if target == 0 do
       Enum.map(@tables, &"DROP TABLE IF EXISTS #{Helpers.qualify_table(&1, prefix)}")
@@ -453,50 +448,17 @@ defmodule PhoenixKitAgent.Migrations do
       Enum.map_join(outcomes, ", ", &"'#{&1}'") <> ")"
   end
 
-  defp marker_statement(prefix, version) do
-    "COMMENT ON TABLE #{Helpers.qualify_table(@version_table, prefix)} IS '#{@marker_prefix}#{version}'"
-  end
+  defp marker_statement(prefix, version),
+    do: ModuleChain.version_comment(@version_table, version, [prefix: prefix] ++ @marker)
 
   # ── internals ─────────────────────────────────────────────────────────
 
   defp with_defaults(opts, version) do
-    opts = Enum.into(opts, %{})
-    prefix = valid_prefix!(Map.get(opts, :prefix) || @default_prefix)
-
     opts
-    |> Map.put(:prefix, prefix)
+    |> Enum.into(%{})
+    |> Map.put(:prefix, ModuleChain.prefix!(opts))
     |> Map.put_new(:version, version)
   end
-
-  # Core's rules: the prefix is interpolated into the SQL.
-  defp valid_prefix!(prefix) do
-    :ok = Helpers.validate_prefix!(prefix)
-    prefix
-  end
-
-  defp read_version(repo, prefix) do
-    query = """
-    SELECT pg_catalog.obj_description(c.oid, 'pg_class')
-    FROM pg_class c
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE c.relname = $1 AND n.nspname = $2 AND c.relkind = 'r'
-    """
-
-    case repo.query(query, [@version_table, prefix], log: false) do
-      {:ok, %{rows: [[comment]]}} -> parse_version(comment)
-      {:ok, %{rows: []}} -> 0
-      {:error, error} -> raise error
-    end
-  end
-
-  defp parse_version(@marker_prefix <> n) do
-    case Integer.parse(n) do
-      {version, ""} when version >= 0 -> version
-      _ -> 0
-    end
-  end
-
-  defp parse_version(_), do: 0
 
   # Stamping a version the chain does not have would make every later version
   # look applied, so it is refused.

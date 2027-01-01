@@ -645,14 +645,15 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
           window.removeEventListener("phx:page-loading-stop", this.onStop)
           this.watcher.disconnect()
         },
-        // The class on <body> is what shows the panel, whoever changes it. A
-        // close told to the page holds: `apply()` does not undo it.
+        // The class on <body> is what shows the panel, whoever changes it, and
+        // `open` follows it. A close told to the page holds: `apply()` does not
+        // undo it.
         watch() {
           const shown = document.body.classList.contains("pk-dock-open")
           const closed = this.shown && !shown
+          if (shown !== this.shown) this.open = shown
           this.shown = shown
           if (!closed) return
-          this.open = false
           window.dispatchEvent(new CustomEvent("pk-agent:close", {detail: {}}))
         },
         apply() {
@@ -680,7 +681,11 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
           try {
             window.localStorage.setItem(this.key, JSON.stringify(Object.assign(this.read(), patch)))
           } catch (_error) {}
-          if (typeof patch.open === "boolean") this.open = patch.open
+          // The server does not hear of a close by a script: its "open" (sent with
+          // the chosen chat, when one is archived say) opens nothing by itself.
+          if (typeof patch.open === "boolean") {
+            this.open = patch.open && document.body.classList.contains("pk-dock-open")
+          }
           if (typeof patch.width === "number") this.width = patch.width
         },
         clamp(width) {

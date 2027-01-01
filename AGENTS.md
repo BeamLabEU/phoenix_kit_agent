@@ -52,14 +52,17 @@ and `Web.Markdown`) and the optional chat retention
   `Executor.tool_availability/1`; the AI journal's cost in dollars, V223;
   the chat's file input, core's `UploadManager` and `ResumableUpload`, and
   the linked Telegram chat as an actor, `PhoenixKitWeb.CSP` for the page's
-  nonces: `>= 3.14.1 and < 4.0.0` in `mix.exs`),
+  nonces: `>= 3.15.0 and < 4.0.0` in `mix.exs`),
   `phoenix_kit_ai` `~> 0.27` (the AI task guard, tool calling, a call's
   cost from one place, `Request.cost` in dollars; `transcribe/3`, optional,
   for voice), `phoenix_live_view`, and
   `mdex` (already phoenix_kit's) for the markdown of the chat panel.
 - **Module key** `"agent"`; settings prefix `agent_`; tables
   `phoenix_kit_agent_*` (marker `pk_agent_schema:<N>` on
-  `phoenix_kit_agent_conversations`).
+  `phoenix_kit_agent_conversations`, read and written through core's
+  `PhoenixKit.Migrations.ModuleChain`: a version that cannot be read raises and
+  is never `0`, which the update would answer with a migration whose rollback
+  drops the chats).
 - **Permissions:** `agent` (use the assistant) and `agent.manage` (defaults,
   other users' settings, spending; core auto-grants it to Admin). Do not add an
   `agent.view_all`: it would be auto-granted to Admin too.
@@ -249,8 +252,9 @@ and `Web.Markdown`) and the optional chat retention
   for a file whole to the declared size, and `drop_entry/2` releases it
   afterwards), never a path from the browser; `add/4` reads its own hard link
   (else copy) of it in an `Attachments.Work` directory (`own_link/1`), since two
-  entries of one file share core's assembled file and the first one done
-  releases it. `add/4` runs in its task under a
+  entries of one file share core's assembled file where its directory takes no
+  hard links (else core gives each a name of its own, `….taking`) and the first
+  one done releases it. `add/4` runs in its task under a
   guard that logs only the exception's class. The manager hands files over a
   few at a time, so a file waiting in the browser is no entry: the composer's
   hook sends `uploads_waiting` with the form and a send is refused while it is
@@ -293,7 +297,9 @@ and `Web.Markdown`) and the optional chat retention
   5 s): the same turn back is no event, so a lost connection never tells the
   host `done` then `start` for one turn. `.DockState` tells `pk-agent:close`
   the same way, from the class `pk-dock-open` leaving `<body>`, not from the
-  button: every way to close is one event.
+  button: every way to close is one event. The hook's `open` follows that
+  class, and the server's "open" (`store/1`) counts only while the class is
+  there: the server does not hear of a close by a script.
   Under `pointer-coarse:` every button of the panel is at least 44 px both
   ways (`min-h-11 min-w-11`); a new button gets the same. The compact header's
   show and hide rules are exact opposites
@@ -420,7 +426,7 @@ and `Web.Markdown`) and the optional chat retention
   download (`Client.download_file/3` → core's `Telegram.download_file/3`,
   `{:error, :unavailable}` on a core without it; `Client.can_download?/0` says
   so up front: such a core's voice and pictures are `text_only` and the help
-  text has no voice line — every core of the 3.14 floor has it, the check
+  text has no voice line — every core of the 3.15 floor has it, the check
   stays for the test client), then sends "🎙 Recognised: …"
   (`typing` is sent every 4 s while it recognises, as in a turn)
   and runs the normal `:turn` with the text; any error is a `Texts.speech/1`
@@ -493,7 +499,7 @@ and `Web.Markdown`) and the optional chat retention
   without it). A chat reads and proposes changes as the site does (below):
   `Turns.Runner` calls core with `allow: :all, via: "telegram"`, the reader
   asks the bot for `callback_query` too, and the bridge takes the presses of
-  the cards' buttons. Every core of the 3.14 floor lets a chat hold a write
+  the cards' buttons. Every core of the 3.15 floor lets a chat hold a write
   (`Executor.link_writes?/0` is `true`), so there is no read-only mode, and
   the module calls core's `Executor` and `Confirm` directly (no stand-in core
   in the tests either). `Prompt` gets `channel: :telegram`

@@ -200,9 +200,9 @@ defmodule PhoenixKitAgent.Web.Dock.Components do
   When a chat was last written to, for the list of chats: how long ago in the
   user's language, and the moment itself (site time zone) as the tooltip.
 
-  Rendered by the server only. Core's `time_ago` would do the same job, but
-  its `TimeAgo` hook rewrites the text in English in the browser, and its
-  tooltip is an English date.
+  Rendered by the server only. Core's `time_ago` says the same in its short form
+  ("5m ago") from core's catalogue; this one writes the words out, from the
+  module's own.
   """
   attr(:id, :string, required: true)
   attr(:datetime, DateTime, default: nil)
