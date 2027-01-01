@@ -17,7 +17,7 @@ defmodule PhoenixKitAgent.Telegram.FlowTest do
   alias PhoenixKitAgent.{Config, Conversations}
   alias PhoenixKitAgent.Schemas.{Conversation, Message, UserSettings}
   alias PhoenixKitAgent.Telegram.{Bridge, Format, Limiter, Texts}
-  alias PhoenixKitAgent.Test.{LogProbe, TelegramClient, Tools}
+  alias PhoenixKitAgent.Test.{LogProbe, PageContexts, TelegramClient, Tools}
 
   @stub __MODULE__
   @model "deepseek/deepseek-v4.1-flash"
@@ -381,6 +381,25 @@ defmodule PhoenixKitAgent.Telegram.FlowTest do
       calls = calls_until(reaction?("🤷"))
       assert [text] = texts(calls)
       assert text =~ "No model is chosen"
+    end
+
+    test "a chat has no page: the host's page context is not asked", ctx do
+      Application.put_env(:phoenix_kit_agent, :test_page_context_listener, self())
+
+      on_exit(fn ->
+        Application.delete_env(:phoenix_kit_agent, :page_context)
+        Application.delete_env(:phoenix_kit_agent, :test_page_context_listener)
+      end)
+
+      for fun <- [:recorded, :turn] do
+        Application.put_env(:phoenix_kit_agent, :page_context, {PageContexts, fun})
+        model_says("Three orders.")
+        send_update(ctx, "How many orders?")
+        assert "Three orders." in texts(calls_until(reaction?("👍")))
+      end
+
+      refute_received {:page_context, _, _}
+      refute_received {:page_context, _, _, _}
     end
 
     test "a turn running on the site: told it is answering elsewhere", ctx do

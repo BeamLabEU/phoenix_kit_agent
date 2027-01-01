@@ -308,8 +308,10 @@ and `Web.Markdown`) and the optional chat retention
   untrusted: `PhoenixKitAgent.Prompt` drops a value with a control character and
   cuts a long one. The host's `page_context: {Mod, :fun}` hook is called as
   `Mod.fun(path, scope)` with the session's scope (the one `Turns.start/6` got
-  from `SessionRef.scope_for_session/2`, never `Scope.for_user/1`); its text is
-  put on one line and cut to 200 characters; a failure logs the reason only.
+  from `SessionRef.scope_for_session/2`, never `Scope.for_user/1`), or as
+  `Mod.fun(path, scope, %{turn_ref:, conversation_uuid:})` when it is exported
+  with three arguments (`turn_ref` is the `request_id` its tools get); its text
+  is put on one line and cut to 200 characters; a failure logs the reason only.
   It runs in the panel's process under the turn's locks, with no timeout.
 - **Writes** (`PhoenixKitAgent.Confirmations`, spec §12 Ф2): the module adds
   no filter of its own and opens nothing beyond core — `visible_for/3` /

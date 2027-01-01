@@ -51,13 +51,24 @@ defmodule PhoenixKitAgent.Prompt do
   5). With a page path, `Mod.fun(path, scope)` is called: `path` is the
   page's path as above, `scope` the scope of the user's **browser session**
   (`PhoenixKit.Users.Auth.SessionRef.scope_for_session/2`: the role the
-  session acts as), not one built from the user alone. The host decides what
-  to tell, and tells only what that scope may see. The result is a string —
-  put on one line (control and line-separator characters become spaces),
-  trimmed and cut to 200 characters — or `nil`. An exception, an exit, a
-  result that is not a string (or not valid UTF-8) or a function that does not
-  exist skips it with a warning that names the reason only — never the path
-  or the content. No hook, or no page: the context has the path only.
+  session acts as), not one built from the user alone. A function exported
+  with three arguments is called as `Mod.fun(path, scope, turn)` instead (it
+  wins over one of two), `turn` being `%{turn_ref:, conversation_uuid:}`: the
+  turn that starts — its ref is what its tools get as `request_id` — and its
+  chat, so that a host can tie a tool call to the page it was asked from when
+  several tabs are open. Both are `nil` when `build/1` is called outside a
+  turn, and no message of the turn is stored yet when the hook is called. The
+  ref is the `request_id` of the turn's own calls, a write's dry run included;
+  a write the user confirms, and "Ask again", run under the click's
+  `request_id`. The confirmed write has `ctx.confirmation_uuid`: the `tool`
+  message with it names the `assistant_message_uuid` of the message that has
+  the `turn_ref`. The host decides what to tell, and tells only what
+  that scope may see. The result is a string — put on one line (control and
+  line-separator characters become spaces), trimmed and cut to 200 characters
+  — or `nil`. An exception, an exit, a result that is not a string (or not
+  valid UTF-8) or a function that does not exist skips it with a warning that
+  names the reason only — never the path or the content. No hook, or no page:
+  the context has the path only.
 
   The hook is called as the turn starts, in the process that starts it (the
   chat panel's), while the turn holds its locks, and with no timeout of its
@@ -140,14 +151,20 @@ defmodule PhoenixKitAgent.Prompt do
           optional(:settings) => UserConfig.effective(),
           optional(:locale) => String.t() | nil,
           optional(:page) => page() | nil,
+          optional(:turn_ref) => String.t() | nil,
+          optional(:conversation_uuid) => String.t() | nil,
           optional(:now) => DateTime.t()
         }
+
+  @typedoc "The turn a prompt is built for, as the host's `page_context` gets it."
+  @type turn :: %{turn_ref: String.t() | nil, conversation_uuid: String.t() | nil}
 
   @doc "The system prompt for `ctx` (see the moduledoc); never empty."
   @spec build(ctx()) :: String.t()
   def build(%{user_uuid: user_uuid, scope: scope} = ctx) do
     effective = ctx[:settings] || UserConfig.effective(user_uuid)
     locale = valid_locale(ctx[:locale])
+    turn = %{turn_ref: ctx[:turn_ref], conversation_uuid: ctx[:conversation_uuid]}
 
     [
       Config.system_prompt(),
@@ -156,7 +173,7 @@ defmodule PhoenixKitAgent.Prompt do
       addendum(user_uuid, locale),
       effective.system_prompt,
       personal(effective.personal_instructions),
-      context(scope, locale, ctx[:page], ctx[:now] || DateTime.utc_now())
+      context(scope, locale, ctx[:page], ctx[:now] || DateTime.utc_now(), turn)
     ]
     |> Enum.filter(&(is_binary(&1) and String.trim(&1) != ""))
     |> Enum.join("\n\n")
@@ -228,7 +245,7 @@ defmodule PhoenixKitAgent.Prompt do
 
   # ── 5. the session ────────────────────────────────────────────────────
 
-  defp context(scope, locale, page, now) do
+  defp context(scope, locale, page, now, turn) do
     path = path(page)
 
     lines =
@@ -238,7 +255,7 @@ defmodule PhoenixKitAgent.Prompt do
         line("Locale", locale),
         line("Date", today(now)),
         line("Page", path),
-        line("Page context", page_context(path, scope))
+        line("Page context", page_context(path, scope, turn))
       ]
       |> Enum.reject(&is_nil/1)
 
@@ -285,27 +302,36 @@ defmodule PhoenixKitAgent.Prompt do
 
   # ── the host's page context ───────────────────────────────────────────
 
-  defp page_context(nil, _scope), do: nil
+  defp page_context(nil, _scope, _turn), do: nil
 
-  defp page_context(path, scope) do
+  defp page_context(path, scope, turn) do
     case Application.get_env(:phoenix_kit_agent, :page_context) do
-      nil -> nil
-      {mod, fun} when is_atom(mod) and is_atom(fun) -> call_page_context(mod, fun, path, scope)
-      _invalid -> page_context_skipped(:invalid_config)
+      nil ->
+        nil
+
+      {mod, fun} when is_atom(mod) and is_atom(fun) ->
+        call_page_context(mod, fun, path, scope, turn)
+
+      _invalid ->
+        page_context_skipped(:invalid_config)
     end
   end
 
-  defp call_page_context(mod, fun, path, scope) do
+  defp call_page_context(mod, fun, path, scope, turn) do
     _ = Code.ensure_loaded(mod)
 
-    if function_exported?(mod, fun, 2) do
-      case apply(mod, fun, [path, scope]) do
-        nil -> nil
-        text when is_binary(text) -> host_text(text)
-        _not_a_string -> page_context_skipped(:not_a_string)
+    result =
+      cond do
+        function_exported?(mod, fun, 3) -> apply(mod, fun, [path, scope, turn])
+        function_exported?(mod, fun, 2) -> apply(mod, fun, [path, scope])
+        true -> :undefined
       end
-    else
-      page_context_skipped(:undefined)
+
+    case result do
+      :undefined -> page_context_skipped(:undefined)
+      nil -> nil
+      text when is_binary(text) -> host_text(text)
+      _not_a_string -> page_context_skipped(:not_a_string)
     end
   catch
     kind, _reason -> page_context_skipped(kind)

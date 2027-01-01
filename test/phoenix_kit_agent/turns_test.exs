@@ -895,6 +895,31 @@ defmodule PhoenixKitAgent.TurnsTest do
       assert positions == Enum.sort(positions)
     end
 
+    test "a page context of three arguments gets the turn's ref, the request_id its tools get",
+         ctx do
+      Application.put_env(:phoenix_kit_agent, :test_page_context_listener, self())
+      Application.put_env(:phoenix_kit_agent, :page_context, {PageContexts, :turn})
+
+      on_exit(fn ->
+        Application.delete_env(:phoenix_kit_agent, :page_context)
+        Application.delete_env(:phoenix_kit_agent, :test_page_context_listener)
+      end)
+
+      answer_next(tool_answer([call("c1", "agenttest_list_items", %{"query" => "chairs"})]))
+      answer_next(text_answer("ok"))
+
+      turn_ref = start!(ctx, "Hi", page: "/admin/orders/5")
+      await_end(ctx.chat, turn_ref)
+
+      chat_uuid = ctx.chat.uuid
+      assert_received {:page_context, "/admin/orders/5", scope, turn}
+      assert scope.user.uuid == ctx.user.uuid
+      assert turn == %{turn_ref: turn_ref, conversation_uuid: chat_uuid}
+
+      assert_received {:agent_test_tool, "agenttest.list_items", _input, tool_ctx}
+      assert tool_ctx.request_id == turn_ref
+    end
+
     test "the host's page context gets the session's scope, not the user's default role", ctx do
       {:ok, _} = Settings.update_setting("role_switcher_enabled", "true")
 

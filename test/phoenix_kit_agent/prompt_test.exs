@@ -281,6 +281,32 @@ defmodule PhoenixKitAgent.PromptTest do
       assert_received {:page_context, "/admin/orders/5", ^scope}
     end
 
+    test "a hook of three arguments gets the turn too; with both, it is the one asked", %{
+      user: user
+    } do
+      Application.put_env(:phoenix_kit_agent, :test_page_context_listener, self())
+      scope = scope_of(user)
+      turn = %{turn_ref: "turn-1", conversation_uuid: "chat-1"}
+
+      for fun <- [:turn, :both] do
+        Application.put_env(:phoenix_kit_agent, :page_context, {PageContexts, fun})
+
+        assert build(user, Map.merge(turn, %{page: "/admin/orders/5?tab=x", scope: scope})) =~
+                 ~r/^Page context: HOST-TURN-CONTEXT$/m
+
+        assert_received {:page_context, "/admin/orders/5", ^scope, ^turn}
+        refute_received {:page_context, _, _}
+      end
+    end
+
+    test "a prompt built outside a turn hands over no turn", %{user: user} do
+      Application.put_env(:phoenix_kit_agent, :test_page_context_listener, self())
+      Application.put_env(:phoenix_kit_agent, :page_context, {PageContexts, :turn})
+
+      assert build(user, %{page: @page}) =~ "Page context: HOST-TURN-CONTEXT"
+      assert_received {:page_context, @page, _, %{turn_ref: nil, conversation_uuid: nil}}
+    end
+
     test "no page, or one that is not a path: the hook is not asked", %{user: user} do
       Application.put_env(:phoenix_kit_agent, :test_page_context_listener, self())
       Application.put_env(:phoenix_kit_agent, :page_context, {PageContexts, :recorded})
@@ -331,6 +357,8 @@ defmodule PhoenixKitAgent.PromptTest do
             {PageContexts, :not_a_string},
             {PageContexts, :invalid_utf8},
             {PageContexts, :one_argument},
+            {PageContexts, :turn_raises},
+            {PageContexts, :four_arguments},
             {PageContexts, :no_such_function},
             {NoSuchPageContextModule, :order},
             :garbage
