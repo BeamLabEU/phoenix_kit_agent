@@ -2,6 +2,51 @@
 
 All notable changes to PhoenixKitAgent will be documented in this file.
 
+## 0.6.0 - 2027-01-01
+
+### Upgrade
+
+- Requires `phoenix_kit` 3.15.0 or later (`>= 3.15.0 and < 4.0.0`, was
+  `>= 3.10.0`). Run `mix deps.update phoenix_kit` and `mix phoenix_kit.update` in
+  the host, and reload the kit's vendored JavaScript, as core 3.15.0 asks. No
+  migration of this module.
+- A `page_context` function that is also exported with three arguments (one with
+  a default third argument, say) is now called with three: the turn is the
+  third.
+
+### Added
+
+- The host's `page_context` hook can take the turn as a third argument:
+  `Mod.fun(path, scope, %{turn_ref:, conversation_uuid:})`. `turn_ref` is the
+  `request_id` the turn's tools get, so a host can tell which page a tool call
+  was asked from when several tabs are open. A function of two arguments is
+  called as before. (#22)
+- The page gets a `pk-agent:close` event on `window` when the chat panel is
+  closed, once per close, by its button or by anything else that takes
+  `pk-dock-open` off `<body>`. (#23)
+- The CSS variable `--pk-agent-top` sets where the panel starts, for a host
+  whose header is not as high as core's (`4rem` when unset). (#24)
+
+### Changed
+
+- The message field grows with its text, up to a quarter of the window's height.
+  (#24)
+- On a phone the list of chats is laid out from the window's edges, so no part
+  of it is off the screen. In a low window the composer is tighter and its files
+  scroll, so "Send" stays in view. (#24)
+- JSON is read and written with Elixir's built-in `JSON` instead of `Jason`.
+
+### Fixed
+
+- A schema version that cannot be read (a database restarting, an exhausted
+  pool) was taken for "not installed". `mix phoenix_kit.update` could then write
+  a migration whose rollback drops every chat. It is now an error, and no
+  migration is written.
+- A chat panel closed by a script of the host stays closed. The next update of
+  the panel used to open it again. (#23)
+- The chat panel crashed on core 3.13.0 and later where voice input is on.
+- A link in an answer breaks between words, not inside them. (#24)
+
 ## 0.5.0 - 2026-12-05
 
 ### Upgrade
