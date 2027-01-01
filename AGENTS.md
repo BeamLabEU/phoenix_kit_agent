@@ -306,6 +306,10 @@ and `Web.Markdown`) and the optional chat retention
   "Archive" are behind its "⋯", opened and closed by JS commands (kept over a
   patch of the list); Escape closes them from "⋯", an action, or the list
   itself (where Safari leaves the focus of a clicked "⋯").
+  The panel's top is `var(--pk-agent-top,4rem)` (a host's header of another
+  height): never repeat core's 4rem. A low window is
+  `[@media(max-height:30rem)]:`: what stands beside the composer's buttons is
+  capped there, so that "Send" stays in view.
 - **Prompt input from a browser** (`page:`, `locale:` of `Turns.start/6`) is
   untrusted: `PhoenixKitAgent.Prompt` drops a value with a control character and
   cuts a long one. The host's `page_context: {Mod, :fun}` hook is called as

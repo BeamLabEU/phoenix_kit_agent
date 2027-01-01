@@ -865,6 +865,100 @@ defmodule PhoenixKitAgent.Web.DockTest do
       refute has_element?(view, "#pk-agent-turn[data-turn]")
     end
 
+    test "a link in an answer breaks between words, inside one only when it must" do
+      html =
+        render_component(&Dock.Components.feed_message/1,
+          id: "m",
+          message: %Message{role: "assistant", content: "See [the docs](https://example.org/x)."}
+        )
+
+      assert html =~ "[&amp;_a]:[overflow-wrap:anywhere]"
+      refute html =~ "[&amp;_a]:break-all"
+    end
+
+    test "the panel starts under the host's header, whose height a CSS variable names", ctx do
+      view = dock(ctx)
+      assert has_element?(view, "#pk-agent-panel[class*='top-[var(--pk-agent-top,4rem)]']")
+
+      # Nothing else of the panel repeats the height of core's header.
+      refute render(view) =~ ~r/\btop-16\b/
+    end
+
+    test "on a narrow window the list of chats is laid out from the window's edges", ctx do
+      view = dock(ctx)
+
+      # Important, or daisyUI before 5.3 keeps the list absolute and a few pixels wide.
+      for class <- ~w(max-sm:fixed! max-sm:inset-x-2 max-sm:w-auto w-80),
+          do: assert(has_element?(view, "#pk-agent-chat-list[class~='#{class}']"), class)
+
+      # From the panel's top, not from its place in the page (a stuck sticky header).
+      assert has_element?(
+               view,
+               "#pk-agent-chat-list[class~='max-sm:top-[calc(var(--pk-agent-top,4rem)+0.25rem)]'][class~='max-sm:mt-0']"
+             )
+
+      # As high as the window under the header at most; the chats scroll in it.
+      assert has_element?(
+               view,
+               "#pk-agent-chat-list[class*='max-h-[calc(100dvh-var(--pk-agent-top,4rem)-1rem)]']"
+             )
+
+      assert has_element?(view, "#pk-agent-chats.min-h-0.overflow-y-auto")
+    end
+
+    test "in a low window the composer keeps its buttons in view", ctx do
+      chat = conversation_fixture(ctx.user, %{title: "Low"})
+
+      Repo.insert!(%Attachment{
+        conversation_uuid: chat.uuid,
+        user_uuid: ctx.user.uuid,
+        filename: "plan.pdf",
+        content_type: "application/pdf",
+        size_bytes: 10,
+        kind: "pdf",
+        status: "ready",
+        truncated: false
+      })
+
+      view = dock(ctx)
+      open_chat(view, chat)
+      low = "[@media(max-height:30rem)]:"
+
+      for {selector, classes} <- [
+            {"#pk-agent-composer", ~w(p-2 space-y-1)},
+            {"#pk-agent-input", ~w(min-h-11 max-h-16)},
+            {"#pk-agent-uploads", ~w(max-h-14)}
+          ],
+          class <- classes do
+        assert has_element?(view, "#{selector}[class~='#{low}#{class}']"),
+               selector <> " " <> class
+      end
+
+      # Many files do not push the buttons out, in a low window or a high one.
+      assert has_element?(
+               view,
+               "#pk-agent-attachments[class~='max-h-[max(3.5rem,50dvh-17rem)]'].overflow-y-auto"
+             )
+
+      # Nor does a long upload progress, on a desktop too.
+      assert has_element?(view, "#pk-agent-uploads[class~='max-h-[25dvh]']")
+
+      # A very narrow window hides the caption, never the button's name.
+      assert has_element?(
+               view,
+               "#pk-agent-send[aria-label='Send'] span[class='max-[340px]:hidden']"
+             )
+    end
+
+    test "the text grows with what is written, up to a limit", ctx do
+      view = dock(ctx)
+
+      assert has_element?(
+               view,
+               "#pk-agent-input[rows='2'][class~='[field-sizing:content]'][class~='max-h-[min(12rem,25dvh)]']"
+             )
+    end
+
     test "on a touch screen the panel's buttons are at least 44 px both ways", ctx do
       chat = conversation_fixture(ctx.user, %{title: "Touch"})
       view = dock(ctx)

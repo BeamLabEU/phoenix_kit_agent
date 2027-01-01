@@ -63,11 +63,11 @@ msgstr "Kasutaja"
 msgid "AI Agent"
 msgstr "AI-agent"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:117
-#: lib/phoenix_kit_agent/web/dock/panel.ex:139
-#: lib/phoenix_kit_agent/web/dock/panel.ex:157
-#: lib/phoenix_kit_agent/web/dock/panel.ex:328
-#: lib/phoenix_kit_agent/web/dock/panel.ex:329
+#: lib/phoenix_kit_agent/web/dock/panel.ex:126
+#: lib/phoenix_kit_agent/web/dock/panel.ex:148
+#: lib/phoenix_kit_agent/web/dock/panel.ex:166
+#: lib/phoenix_kit_agent/web/dock/panel.ex:337
+#: lib/phoenix_kit_agent/web/dock/panel.ex:338
 #, elixir-autogen, elixir-format
 msgid "AI assistant"
 msgstr "AI-assistent"
@@ -102,12 +102,12 @@ msgstr "Lubatud"
 msgid "Apply to every user without limits of their own. Money is counted from the AI request journal, in US dollars, for endpoints that report a cost."
 msgstr "Kehtib igale kasutajale, kellel pole omi limiite. Raha arvestatakse AI päringute logist USA dollarites nende lõpp-punktide puhul, mis teatavad hinna."
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:438
+#: lib/phoenix_kit_agent/web/dock/panel.ex:457
 #, elixir-autogen, elixir-format
 msgid "Archive"
 msgstr "Arhiveeri"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:237
+#: lib/phoenix_kit_agent/web/dock/panel.ex:246
 #, elixir-autogen, elixir-format
 msgid "Ask about anything you can see in the system."
 msgstr "Küsi mis tahes asja kohta, mida süsteemis näed."
@@ -117,8 +117,8 @@ msgstr "Küsi mis tahes asja kohta, mida süsteemis näed."
 msgid "Assistant"
 msgstr "Assistent"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:515
-#: lib/phoenix_kit_agent/web/dock/panel.ex:516
+#: lib/phoenix_kit_agent/web/dock/panel.ex:544
+#: lib/phoenix_kit_agent/web/dock/panel.ex:545
 #, elixir-autogen, elixir-format
 msgid "Attach a file"
 msgstr "Lisa fail"
@@ -129,17 +129,17 @@ msgstr "Lisa fail"
 msgid "Attachments per message"
 msgstr "Manuseid sõnumi kohta"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:997
+#: lib/phoenix_kit_agent/web/dock/panel.ex:1068
 #, elixir-autogen, elixir-format
 msgid "Calling a tool: %{names}…"
 msgstr "Kutsun tööriista: %{names}…"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:999
+#: lib/phoenix_kit_agent/web/dock/panel.ex:1070
 #, elixir-autogen, elixir-format
 msgid "Calling a tool…"
 msgstr "Kutsun tööriista…"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:376
+#: lib/phoenix_kit_agent/web/dock/panel.ex:395
 #: lib/phoenix_kit_agent/web/users_live.ex:884
 #, elixir-autogen, elixir-format
 msgid "Cancel"
@@ -151,9 +151,9 @@ msgstr "Tühista"
 msgid "Checking what the models take…"
 msgstr "Kontrollin, mida mudelid toetavad…"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:206
-#: lib/phoenix_kit_agent/web/dock/panel.ex:304
-#: lib/phoenix_kit_agent/web/dock/panel.ex:305
+#: lib/phoenix_kit_agent/web/dock/panel.ex:215
+#: lib/phoenix_kit_agent/web/dock/panel.ex:313
+#: lib/phoenix_kit_agent/web/dock/panel.ex:314
 #, elixir-autogen, elixir-format
 msgid "Close"
 msgstr "Sulge"
@@ -183,7 +183,7 @@ msgstr "Vaikemudel"
 msgid "Defaults of the AI assistant"
 msgstr "AI-assistendi vaikeväärtused"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:229
+#: lib/phoenix_kit_agent/web/dock/panel.ex:238
 #, elixir-autogen, elixir-format
 msgid "Earlier messages"
 msgstr "Varasemad sõnumid"
@@ -203,7 +203,7 @@ msgstr "Läheb iga kasutaja iga päringu algusesse, enne saidi enda osa, adminis
 msgid "History sent to the model, characters"
 msgstr "Mudelile saadetav ajalugu, tähemärki"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:178
+#: lib/phoenix_kit_agent/web/dock/panel.ex:187
 #, elixir-autogen, elixir-format
 msgid "How the assistant should answer you. It follows the site's own rules first."
 msgstr "Kuidas assistent peaks sulle vastama. Esmalt järgitakse saidi enda reegleid."
@@ -229,7 +229,7 @@ msgstr "Limiidid"
 msgid "Manage the AI assistant"
 msgstr "Halda AI-assistenti"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:493
+#: lib/phoenix_kit_agent/web/dock/panel.ex:518
 #, elixir-autogen, elixir-format
 msgid "Message"
 msgstr "Sõnum"
@@ -241,13 +241,13 @@ msgstr "Sõnum"
 msgid "Model"
 msgstr "Mudel"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:451
+#: lib/phoenix_kit_agent/web/dock/panel.ex:470
 #, elixir-autogen, elixir-format
 msgid "More"
 msgstr "Veel"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:348
-#: lib/phoenix_kit_agent/web/dock/panel.ex:989
+#: lib/phoenix_kit_agent/web/dock/panel.ex:367
+#: lib/phoenix_kit_agent/web/dock/panel.ex:1060
 #, elixir-autogen, elixir-format
 msgid "New chat"
 msgstr "Uus vestlus"
@@ -257,12 +257,12 @@ msgstr "Uus vestlus"
 msgid "No"
 msgstr "Ei"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:257
+#: lib/phoenix_kit_agent/web/dock/panel.ex:266
 #, elixir-autogen, elixir-format
 msgid "No answer has come. Open the chat again to see where it stands."
 msgstr "Vastust pole tulnud. Ava vestlus uuesti, et näha, mis seisus see on."
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:352
+#: lib/phoenix_kit_agent/web/dock/panel.ex:371
 #, elixir-autogen, elixir-format
 msgid "No chats yet."
 msgstr "Vestlusi veel pole."
@@ -367,7 +367,7 @@ msgstr "Omaniku assistenti saab muuta ainult omanik."
 msgid "Only an Owner can change this setting."
 msgstr "Seda sätet saab muuta ainult omanik."
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:176
+#: lib/phoenix_kit_agent/web/dock/panel.ex:185
 #, elixir-autogen, elixir-format
 msgid "Personal instructions"
 msgstr "Isiklikud juhised"
@@ -393,7 +393,7 @@ msgstr "Selle lugemine võttis liiga kaua aega."
 msgid "Remove the file"
 msgstr "Eemalda fail"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:427
+#: lib/phoenix_kit_agent/web/dock/panel.ex:446
 #, elixir-autogen, elixir-format
 msgid "Rename"
 msgstr "Nimeta ümber"
@@ -404,8 +404,8 @@ msgid "Request content in the AI journal"
 msgstr "Päringu sisu AI logis"
 
 #: lib/phoenix_kit_agent/web/dock/my_assistant.ex:185
-#: lib/phoenix_kit_agent/web/dock/panel.ex:189
-#: lib/phoenix_kit_agent/web/dock/panel.ex:373
+#: lib/phoenix_kit_agent/web/dock/panel.ex:198
+#: lib/phoenix_kit_agent/web/dock/panel.ex:392
 #: lib/phoenix_kit_agent/web/settings_live.ex:957
 #: lib/phoenix_kit_agent/web/settings_live.ex:1015
 #: lib/phoenix_kit_agent/web/settings_live.ex:1088
@@ -420,7 +420,8 @@ msgstr "Päringu sisu AI logis"
 msgid "Save"
 msgstr "Salvesta"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:560
+#: lib/phoenix_kit_agent/web/dock/panel.ex:593
+#: lib/phoenix_kit_agent/web/dock/panel.ex:596
 #, elixir-autogen, elixir-format
 msgid "Send"
 msgstr "Saada"
@@ -472,12 +473,13 @@ msgstr "Kulu päevas"
 msgid "Spending per month"
 msgstr "Kulu kuus"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:552
+#: lib/phoenix_kit_agent/web/dock/panel.ex:583
+#: lib/phoenix_kit_agent/web/dock/panel.ex:586
 #, elixir-autogen, elixir-format
 msgid "Stop"
 msgstr "Peata"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:994
+#: lib/phoenix_kit_agent/web/dock/panel.ex:1065
 #, elixir-autogen, elixir-format
 msgid "Stopping…"
 msgstr "Peatan…"
@@ -668,7 +670,7 @@ msgstr "Tööriist vastas."
 msgid "The tool failed."
 msgstr "Tööriist ebaõnnestus."
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:1000
+#: lib/phoenix_kit_agent/web/dock/panel.ex:1071
 #, elixir-autogen, elixir-format
 msgid "Thinking…"
 msgstr "Mõtlen…"
@@ -718,7 +720,7 @@ msgstr "Sel kuul"
 msgid "This user does not use the assistant."
 msgstr "See kasutaja ei kasuta assistenti."
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:369
+#: lib/phoenix_kit_agent/web/dock/panel.ex:388
 #, elixir-autogen, elixir-format
 msgid "Title"
 msgstr "Pealkiri"
@@ -831,7 +833,7 @@ msgstr "Kes AI-assistenti kasutab ja millistel limiitidel"
 msgid "Write a message first."
 msgstr "Kirjuta esmalt sõnum."
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:492
+#: lib/phoenix_kit_agent/web/dock/panel.ex:517
 #, elixir-autogen, elixir-format
 msgid "Write a message…"
 msgstr "Kirjuta sõnum…"
@@ -1511,7 +1513,7 @@ msgstr "%{ok} / %{total} õnnestus, %{failed} ebaõnnestus"
 msgid "Agent in Telegram"
 msgstr "Agent Telegramis"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:397
+#: lib/phoenix_kit_agent/web/dock/panel.ex:416
 #, elixir-autogen, elixir-format
 msgid "Telegram"
 msgstr "Telegram"
@@ -1617,15 +1619,15 @@ msgstr "Muudatust kinnitatakse praegu saidil. Kirjuta hetke pärast uuesti."
 msgid "That message is too long for me. Write a shorter one."
 msgstr "See sõnum on minu jaoks liiga pikk. Kirjuta lühemalt."
 
-#: lib/phoenix_kit_agent/telegram/card.ex:72
-#: lib/phoenix_kit_agent/telegram/card.ex:105
-#: lib/phoenix_kit_agent/telegram/card.ex:129
+#: lib/phoenix_kit_agent/telegram/card.ex:73
+#: lib/phoenix_kit_agent/telegram/card.ex:106
+#: lib/phoenix_kit_agent/telegram/card.ex:130
 #: lib/phoenix_kit_agent/telegram/texts.ex:134
 #, elixir-autogen, elixir-format
 msgid "Already handled."
 msgstr "See on juba tehtud."
 
-#: lib/phoenix_kit_agent/telegram/card.ex:116
+#: lib/phoenix_kit_agent/telegram/card.ex:117
 #, elixir-autogen, elixir-format
 msgid "Confirm this change:"
 msgstr "Kinnitage see muudatus:"
@@ -1645,25 +1647,25 @@ msgstr "Ei ole lubatud: %{reason}"
 msgid "Not allowed: too many requests. Try again in a minute."
 msgstr "Ei ole lubatud: liiga palju päringuid. Proovige minuti pärast uuesti."
 
-#: lib/phoenix_kit_agent/telegram/card.ex:133
+#: lib/phoenix_kit_agent/telegram/card.ex:134
 #: lib/phoenix_kit_agent/telegram/texts.ex:150
 #, elixir-autogen, elixir-format
 msgid "Not allowed: you have no right to make this change."
 msgstr "Ei ole lubatud: teil pole õigust seda muudatust teha."
 
-#: lib/phoenix_kit_agent/telegram/card.ex:219
 #: lib/phoenix_kit_agent/telegram/card.ex:220
-#: lib/phoenix_kit_agent/telegram/card.ex:222
+#: lib/phoenix_kit_agent/telegram/card.ex:221
+#: lib/phoenix_kit_agent/telegram/card.ex:223
 #, elixir-autogen, elixir-format
 msgid "Technical details:"
 msgstr "Tehnilised üksikasjad:"
 
-#: lib/phoenix_kit_agent/telegram/card.ex:104
+#: lib/phoenix_kit_agent/telegram/card.ex:105
 #, elixir-autogen, elixir-format
 msgid "The change could not be made."
 msgstr "Muudatust ei õnnestunud teha."
 
-#: lib/phoenix_kit_agent/telegram/card.ex:103
+#: lib/phoenix_kit_agent/telegram/card.ex:104
 #, elixir-autogen, elixir-format
 msgid "The data changed under the preview."
 msgstr "Andmed muutusid eelvaate all."
@@ -1678,19 +1680,19 @@ msgstr "Kinnitamise aeg sai läbi. Paluge uuesti."
 msgid "This button does not work any more."
 msgstr "See nupp ei tööta enam."
 
-#: lib/phoenix_kit_agent/telegram/card.ex:139
+#: lib/phoenix_kit_agent/telegram/card.ex:140
 #: lib/phoenix_kit_agent/telegram/texts.ex:136
 #, elixir-autogen, elixir-format
 msgid "This change cannot be confirmed here. Open the site."
 msgstr "Seda muudatust ei saa siin kinnitada. Avage sait."
 
-#: lib/phoenix_kit_agent/telegram/card.ex:75
+#: lib/phoenix_kit_agent/telegram/card.ex:76
 #: lib/phoenix_kit_agent/telegram/texts.ex:133
 #, elixir-autogen, elixir-format
 msgid "This change is no longer available."
 msgstr "See muudatus pole enam saadaval."
 
-#: lib/phoenix_kit_agent/telegram/card.ex:120
+#: lib/phoenix_kit_agent/telegram/card.ex:121
 #, elixir-autogen, elixir-format
 msgid "This change is too large to confirm here. Confirm it on the site."
 msgstr "See muudatus on siin kinnitamiseks liiga suur. Kinnitage see saidil."
@@ -1700,12 +1702,12 @@ msgstr "See muudatus on siin kinnitamiseks liiga suur. Kinnitage see saidil."
 msgid "This chat is not linked to an account."
 msgstr "See vestlus ei ole kontoga seotud."
 
-#: lib/phoenix_kit_agent/telegram/card.ex:193
+#: lib/phoenix_kit_agent/telegram/card.ex:194
 #, elixir-autogen, elixir-format
 msgid "…and %{count} more"
 msgstr "…ja veel %{count}"
 
-#: lib/phoenix_kit_agent/telegram/card.ex:102
+#: lib/phoenix_kit_agent/telegram/card.ex:103
 #, elixir-autogen, elixir-format
 msgid "⌛ The time to confirm ran out. Ask again."
 msgstr "⌛ Kinnitamise aeg sai läbi. Paluge uuesti."
@@ -1715,23 +1717,23 @@ msgstr "⌛ Kinnitamise aeg sai läbi. Paluge uuesti."
 msgid "⏳ The agent is answering. Press again in a moment."
 msgstr "⏳ Agent vastab praegu. Vajutage hetke pärast uuesti."
 
-#: lib/phoenix_kit_agent/telegram/card.ex:83
+#: lib/phoenix_kit_agent/telegram/card.ex:84
 #, elixir-autogen, elixir-format
 msgid "✅ Confirm"
 msgstr "✅ Kinnita"
 
-#: lib/phoenix_kit_agent/telegram/card.ex:100
+#: lib/phoenix_kit_agent/telegram/card.ex:101
 #, elixir-autogen, elixir-format
 msgid "✅ Done"
 msgstr "✅ Tehtud"
 
-#: lib/phoenix_kit_agent/telegram/card.ex:84
-#: lib/phoenix_kit_agent/telegram/card.ex:93
+#: lib/phoenix_kit_agent/telegram/card.ex:85
+#: lib/phoenix_kit_agent/telegram/card.ex:94
 #, elixir-autogen, elixir-format
 msgid "❌ Cancel"
 msgstr "❌ Tühista"
 
-#: lib/phoenix_kit_agent/telegram/card.ex:101
+#: lib/phoenix_kit_agent/telegram/card.ex:102
 #, elixir-autogen, elixir-format
 msgid "❌ Cancelled"
 msgstr "❌ Tühistatud"
@@ -1832,12 +1834,12 @@ msgstr "ei saa kasutada: selle mudel ei toeta heli"
 msgid "does not take audio"
 msgstr "ei toeta heli"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:530
+#: lib/phoenix_kit_agent/web/dock/panel.ex:559
 #, elixir-autogen, elixir-format
 msgid "Dictate"
 msgstr "Dikteeri"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:540
+#: lib/phoenix_kit_agent/web/dock/panel.ex:572
 #, elixir-autogen, elixir-format
 msgid "Writing down what you said…"
 msgstr "Kirjutan üles, mida ütlesid…"
@@ -2007,12 +2009,12 @@ msgid_plural "With %{count} days (not saved yet), chats the next nightly run wou
 msgstr[0] "%{count} päeva korral (veel salvestamata) kustutaks järgmine öine käivitus vestlusi jäädavalt: %{chats}."
 msgstr[1] "%{count} päeva korral (veel salvestamata) kustutaks järgmine öine käivitus vestlusi jäädavalt: %{chats}."
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:412
+#: lib/phoenix_kit_agent/web/dock/panel.ex:431
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr "Toimingud"
 
-#: lib/phoenix_kit_agent/web/dock/panel.ex:411
+#: lib/phoenix_kit_agent/web/dock/panel.ex:430
 #, elixir-autogen, elixir-format
 msgid "Actions: %{title}"
 msgstr "Toimingud: %{title}"
@@ -2118,8 +2120,8 @@ msgid "the own model cannot be used"
 msgstr "oma mudelit ei saa kasutada"
 
 #: lib/phoenix_kit_agent/web/dock/my_assistant.ex:162
-#: lib/phoenix_kit_agent/web/dock/panel.ex:293
-#: lib/phoenix_kit_agent/web/dock/panel.ex:294
+#: lib/phoenix_kit_agent/web/dock/panel.ex:302
+#: lib/phoenix_kit_agent/web/dock/panel.ex:303
 #, elixir-autogen, elixir-format
 msgid "My assistant"
 msgstr "Minu assistent"

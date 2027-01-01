@@ -29,7 +29,9 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
       is cleared once the turn started (`pk-agent:sent`), and the words of a
       recording join what is typed (`pk-agent:dictated`). The textarea is
       `phx-update="ignore"`: the browser owns the draft, so a re-render (a
-      file uploading, a message arriving) never wipes it;
+      file uploading, a message arriving) never wipes it. It grows with its
+      text up to its `max-h-*`: by `field-sizing: content`, else (a browser
+      without it) by a height the hook sets;
     * `.Waiting` — the indicator gives up after the deadline of a turn and
       its grace period, counted again for each turn (`data-turn`) and after a
       lost connection is found again (`reconnected`);
@@ -48,6 +50,13 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
   `(pointer: coarse)` the panel's buttons are at least 44 px both ways. When
   "Send" gives its place to "Stop", focus on it moves to the text (not on a
   touch screen without a mouse, where that would bring the keyboard back).
+
+  The panel starts under a header as high as core's; a host whose header has
+  another height sets the CSS variable `--pk-agent-top` (`4rem` when unset).
+  In a low window (`max-height: 30rem`: a phone on its side, say) the composer
+  is tighter and its files scroll in a small height, so that "Send" stays in
+  view. A phone's keyboard makes the window low only where the browser resizes
+  the layout viewport for it (`interactive-widget=resizes-content`).
   """
 
   use Phoenix.Component
@@ -142,7 +151,7 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
         aria-label={gettext("AI assistant")}
         class={[
           "hidden [.pk-dock-open_&]:flex flex-col outline-none",
-          "fixed top-16 bottom-0 right-0 z-40 w-[var(--pk-dock-width,25rem)]",
+          "fixed top-[var(--pk-agent-top,4rem)] bottom-0 right-0 z-40 w-[var(--pk-dock-width,25rem)]",
           "max-lg:left-0 max-lg:w-auto",
           "bg-base-100 border-l border-base-300 max-lg:border-l-0"
         ]}
@@ -163,11 +172,11 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
         </header>
 
         <%!-- The settings region: capped, so that it never pushes the chat out;
-             it scrolls inside --%>
+             it scrolls inside, and shrinks before the composer is pushed out --%>
         <div
           :if={@instructions_form}
           id="pk-agent-settings"
-          class="max-h-[60dvh] shrink-0 overflow-y-auto overscroll-contain"
+          class="max-h-[60dvh] shrink overflow-y-auto overscroll-contain"
         >
           <MyAssistant.my_assistant :if={@my_assistant} data={@my_assistant} />
           <.form
@@ -333,13 +342,23 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
       >
         <.icon name="hero-sparkles" class="w-5 h-5" />
       </div>
-      <%!-- Escape here too: Safari does not focus a clicked "⋯", the list gets the focus --%>
+      <%!-- Escape here too: Safari does not focus a clicked "⋯", the list gets the focus.
+           On a narrow window the list is laid out from the window's edges, not from its
+           button, which may stand anywhere in a host's header, and starts where the panel
+           does. The top is given: without one a fixed child of a stuck sticky header is
+           laid out where the header would be unstuck. `fixed!`, as before daisyUI 5.3
+           `.dropdown .dropdown-content` outweighs a single class --%>
       <div
         id="pk-agent-chat-list"
         tabindex="0"
         phx-keydown={close_all_chat_actions()}
         phx-key="Escape"
-        class="dropdown-content z-[100] mt-3 w-80 max-w-[95vw] card bg-base-100 shadow-xl border border-base-200"
+        class={[
+          "dropdown-content z-[100] mt-3 w-80 max-w-[95vw] card bg-base-100 shadow-xl border border-base-200",
+          "max-h-[calc(100dvh-var(--pk-agent-top,4rem)-1rem)]",
+          "max-sm:fixed! max-sm:inset-x-2 max-sm:w-auto max-sm:max-w-none",
+          "max-sm:top-[calc(var(--pk-agent-top,4rem)+0.25rem)] max-sm:mt-0"
+        ]}
       >
         <div class="p-2">
           <button
@@ -351,7 +370,7 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
             <.icon name="hero-plus" class="w-4 h-4" /> {gettext("New chat")}
           </button>
         </div>
-        <ul id="pk-agent-chats" class="menu menu-sm w-full max-h-96 overflow-y-auto flex-nowrap p-2 pt-0">
+        <ul id="pk-agent-chats" class="menu menu-sm w-full min-h-0 max-h-96 overflow-y-auto flex-nowrap p-2 pt-0">
           <li :if={@chats == []} class="px-3 py-2 text-xs opacity-60">{gettext("No chats yet.")}</li>
           <%!-- flex-nowrap: the menu's wrapping <li> would size the row to its longest title --%>
           <li :for={chat <- @chats} id={"pk-agent-chat-#{chat.uuid}"} class="group flex-nowrap">
@@ -473,9 +492,15 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
       id="pk-agent-composer"
       phx-submit="send"
       phx-change="composer_change"
-      class="border-t border-base-300 p-3 space-y-2"
+      class="border-t border-base-300 p-3 space-y-2 [@media(max-height:30rem)]:p-2 [@media(max-height:30rem)]:space-y-1"
     >
-      <ul :if={@unsent != []} id="pk-agent-attachments" class="flex flex-wrap gap-1.5">
+      <%!-- The files get what the text and the upload progress (a quarter of the window
+           each at most) leave, one row at least --%>
+      <ul
+        :if={@unsent != []}
+        id="pk-agent-attachments"
+        class="flex flex-wrap gap-1.5 max-h-[max(3.5rem,50dvh-17rem)] overflow-y-auto"
+      >
         <.attachment_chip :for={attachment <- @unsent} attachment={attachment} />
       </ul>
       <p :for={err <- upload_errors(@upload)} class="text-xs text-error">
@@ -494,7 +519,10 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
         rows="2"
         placeholder={gettext("Write a message…")}
         aria-label={gettext("Message")}
-        class="textarea textarea-sm w-full resize-none text-sm"
+        class={[
+          "textarea textarea-sm w-full resize-none text-sm [field-sizing:content] max-h-[min(12rem,25dvh)]",
+          "[@media(max-height:30rem)]:min-h-11 [@media(max-height:30rem)]:max-h-16"
+        ]}
       ></textarea>
       <%!-- The manager listens on the element it is placed in, where the file input is.
            Core's buttons in it (a file's pause, retry and cancel; the recorder's) are
@@ -510,6 +538,7 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
           dropzone={false}
           max_concurrent={3}
           remember_scope={@user_uuid}
+          class="max-h-[25dvh] [@media(max-height:30rem)]:max-h-14 overflow-y-auto"
         />
         <div class="flex items-center gap-2">
           <label
@@ -554,16 +583,20 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
             phx-click="stop"
             class="btn btn-sm btn-outline btn-error pointer-coarse:min-h-11 pointer-coarse:min-w-11"
             disabled={@activity == :stopping}
+            aria-label={gettext("Stop")}
           >
-            <.icon name="hero-stop" class="w-4 h-4" /> {gettext("Stop")}
+            <.icon name="hero-stop" class="w-4 h-4" />
+            <span class="max-[340px]:hidden">{gettext("Stop")}</span>
           </button>
           <button
             :if={!@turn_ref}
             id="pk-agent-send"
             type="submit"
             class="btn btn-sm btn-primary pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+            aria-label={gettext("Send")}
           >
-            <.icon name="hero-paper-airplane" class="w-4 h-4" /> {gettext("Send")}
+            <.icon name="hero-paper-airplane" class="w-4 h-4" />
+            <span class="max-[340px]:hidden">{gettext("Send")}</span>
           </button>
         </div>
       </div>
@@ -892,15 +925,50 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
               }
             }, true)
           }
-          this.handleEvent("pk-agent:sent", () => { this.el.value = "" })
+          this.handleEvent("pk-agent:sent", () => {
+            this.el.value = ""
+            this.fit()
+          })
           // Dictated words join what is typed; the person edits and sends.
           this.handleEvent("pk-agent:dictated", ({ text }) => {
             const typed = this.el.value
             const gap = typed === "" || /\s$/.test(typed) ? "" : " "
             this.el.value = typed + gap + text
+            this.fit()
             this.el.focus()
             this.el.setSelectionRange(this.el.value.length, this.el.value.length)
           })
+          this.sizesItself = typeof CSS !== "undefined" && !!CSS.supports &&
+            CSS.supports("field-sizing", "content")
+          if (this.sizesItself) return
+          this.el.addEventListener("input", () => this.fit())
+          // Measured again when its width changes: another width wraps the text
+          // anew, and a panel that was hidden (width 0) could not be measured.
+          this.width = null
+          this.resizer = new ResizeObserver(() => {
+            if (this.el.clientWidth === this.width) return
+            this.width = this.el.clientWidth
+            this.fit()
+          })
+          this.resizer.observe(this.el)
+        },
+        destroyed() {
+          if (this.resizer) this.resizer.disconnect()
+        },
+        // The field as high as its text, for a browser without `field-sizing`;
+        // its CSS holds the least and the most.
+        fit() {
+          if (this.sizesItself) return
+          // The form keeps its height while the field is measured at its own two
+          // rows: a feed that grew for that moment would lose its place.
+          const form = this.el.form
+          if (form) form.style.minHeight = form.offsetHeight + "px"
+          this.el.style.height = ""
+          const border = this.el.offsetHeight - this.el.clientHeight
+          if (this.el.scrollHeight > this.el.clientHeight) {
+            this.el.style.height = this.el.scrollHeight + border + "px"
+          }
+          if (form) form.style.minHeight = ""
         },
         // A touch screen without a mouse, asked each time (a keyboard may come).
         touch() {
