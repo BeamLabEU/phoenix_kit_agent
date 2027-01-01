@@ -1,7 +1,7 @@
-// Behaviour of the chat panel's browser hooks (`.Feed`, `.Composer`, `.Turn`)
-// on a small fake DOM. Run by `Web.DockTest` ("the browser hooks:") with the
-// hooks' own source, taken from the rendered panel, in HOOK_FEED /
-// HOOK_COMPOSER / HOOK_TURN.
+// Behaviour of the chat panel's browser hooks (`.DockState`, `.Feed`,
+// `.Composer`, `.Turn`) on a small fake DOM. Run by `Web.DockTest` ("the
+// browser hooks:") with the hooks' own source, taken from the rendered panel,
+// in HOOK_DOCK / HOOK_FEED / HOOK_COMPOSER / HOOK_TURN.
 import test from "node:test"
 import assert from "node:assert/strict"
 import fs from "node:fs"
@@ -136,6 +136,132 @@ function feed(env, conversation = "chat-a") {
   rig.settle()
   return rig
 }
+
+// ── .DockState ──────────────────────────────────────────────────────
+
+const OPEN = "pk-dock-open"
+
+// `stored`: what the browser remembers of the panel; `onBody`: the classes
+// <body> has when the hook mounts. Changes of the class reach the hook's
+// observer when `seen()` is called, as the browser does after a task.
+function dockState({stored = {}, onBody = []} = {}) {
+  const env = environment()
+  const classes = new Set(onBody)
+  const events = []
+  const pushed = []
+  const on = listeners()
+  let watching = null
+  globalThis.MutationObserver = class {
+    constructor(fn) { this.fn = fn }
+    observe(el, options) { watching = {el, options, fn: this.fn} }
+    disconnect() { watching = null }
+  }
+  globalThis.document.body = {
+    classList: {
+      add: (name) => classes.add(name),
+      remove: (name) => classes.delete(name),
+      contains: (name) => classes.has(name)
+    },
+    style: {setProperty() {}}
+  }
+  let memory = JSON.stringify(stored)
+  globalThis.window.localStorage = {getItem: () => memory, setItem: (_key, value) => { memory = value }}
+  globalThis.window.dispatchEvent = (event) => events.push(event)
+  const def = load("HOOK_DOCK")
+  const el = {dataset: {storageKey: "pk-agent-dock:u"}, addEventListener: on.add}
+  const hook = Object.assign(Object.create(def), {
+    el, handleEvent() {}, pushEvent: (name, payload) => pushed.push([name, payload])
+  })
+  hook.mounted()
+  const seen = () => { if (watching) watching.fn([]) }
+  return {
+    env,
+    classes,
+    pushed,
+    seen,
+    watching: () => watching,
+    open() { classes.add(OPEN); seen() },
+    // The close button: the hook hears the click, then its JS command runs.
+    button() {
+      on.fire("click", {target: {closest: (selector) => selector === "[data-pk-agent-close]" ? {} : null}})
+      classes.delete(OPEN)
+      seen()
+    },
+    // Whatever else takes the class away: a host's script, `AdminDock.close/0`.
+    elsewhere() { classes.delete(OPEN); seen() },
+    patch() { hook.updated(); seen() },
+    // What the last join told the server of the panel.
+    restored: () => pushed.filter(([name]) => name === "restore").at(-1)[1].open,
+    rejoin() { hook.reconnected(); seen() },
+    destroy() { hook.destroyed() },
+    told: () => events.map((event) => {
+      assert.ok(event instanceof CustomEvent)
+      assert.deepEqual(event.detail, {})
+      return event.type
+    })
+  }
+}
+
+test("the host is told once when the panel is closed by its button", () => {
+  const rig = dockState({stored: {open: true}})
+  assert.ok(rig.classes.has(OPEN))
+  rig.seen()
+  assert.deepEqual(rig.told(), [])
+  rig.button()
+  assert.deepEqual(rig.told(), ["pk-agent:close"])
+  // Later patches and other classes of <body> say nothing new.
+  rig.patch()
+  rig.classes.add("pk-agent-compact")
+  rig.seen()
+  assert.deepEqual(rig.told(), ["pk-agent:close"])
+})
+
+test("each close is told, also one the panel's button did not make", () => {
+  const rig = dockState({stored: {open: true}})
+  rig.elsewhere()
+  assert.deepEqual(rig.told(), ["pk-agent:close"])
+  // What was told holds: a patch of the panel does not open it again.
+  rig.patch()
+  assert.ok(!rig.classes.has(OPEN))
+  rig.open()
+  assert.deepEqual(rig.told(), ["pk-agent:close"])
+  rig.button()
+  assert.deepEqual(rig.told(), ["pk-agent:close", "pk-agent:close"])
+})
+
+test("a close by a script holds over a re-join, and the first join still opens what was open", () => {
+  const rig = dockState({stored: {open: true}})
+  assert.equal(rig.restored(), true)
+  rig.rejoin()
+  assert.equal(rig.restored(), true)
+  rig.elsewhere()
+  rig.rejoin()
+  assert.equal(rig.restored(), false)
+  assert.ok(!rig.classes.has(OPEN))
+  assert.deepEqual(rig.told(), ["pk-agent:close"])
+})
+
+test("a panel that is closed when the page loads tells nothing", () => {
+  const rig = dockState()
+  rig.seen()
+  rig.patch()
+  assert.deepEqual(rig.told(), [])
+})
+
+test("a panel found open on <body> by a new hook is told when it closes", () => {
+  const rig = dockState({onBody: [OPEN]})
+  rig.elsewhere()
+  assert.deepEqual(rig.told(), ["pk-agent:close"])
+})
+
+test("only the class of <body> is watched, and no longer once the widget is gone", () => {
+  const rig = dockState({stored: {open: true}})
+  assert.equal(rig.watching().el, globalThis.document.body)
+  assert.deepEqual(rig.watching().options, {attributes: true, attributeFilter: ["class"]})
+  rig.destroy()
+  assert.equal(rig.watching(), null)
+  assert.deepEqual(rig.told(), [])
+})
 
 // ── .Feed ───────────────────────────────────────────────────────────
 

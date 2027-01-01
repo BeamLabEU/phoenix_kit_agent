@@ -16,7 +16,10 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
     * `.DockState` — keeps the panel open or closed, the chosen chat and the
       width in `localStorage`, and tells the LiveView on mount and when it
       joins again after a lost connection (`restore`): a re-join mounts the
-      LiveView afresh, while the hook's element stays and gets no `mounted`;
+      LiveView afresh, while the hook's element stays and gets no `mounted`.
+      Tells the host page when the panel is closed, by its button or by
+      anything else that takes `pk-dock-open` off `<body>`: a
+      `pk-agent:close` event on `window`, once per close;
     * `.Feed` — keeps the feed scrolled to its end while the user is there,
       also after a live navigation moves the view (it is hidden until pinned);
     * `.Composer` — Enter sends (Shift+Enter breaks the line), but on a touch
@@ -595,6 +598,9 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
           })
           this.onStop = () => this.apply()
           window.addEventListener("phx:page-loading-stop", this.onStop)
+          this.shown = document.body.classList.contains("pk-dock-open")
+          this.watcher = new MutationObserver(() => this.watch())
+          this.watcher.observe(document.body, {attributes: true, attributeFilter: ["class"]})
           this.restore()
         },
         updated() { this.apply() },
@@ -604,6 +610,17 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
         },
         destroyed() {
           window.removeEventListener("phx:page-loading-stop", this.onStop)
+          this.watcher.disconnect()
+        },
+        // The class on <body> is what shows the panel, whoever changes it. A
+        // close told to the page holds: `apply()` does not undo it.
+        watch() {
+          const shown = document.body.classList.contains("pk-dock-open")
+          const closed = this.shown && !shown
+          this.shown = shown
+          if (!closed) return
+          this.open = false
+          window.dispatchEvent(new CustomEvent("pk-agent:close", {detail: {}}))
         },
         apply() {
           if (this.width) document.body.style.setProperty("--pk-dock-width", this.width + "px")
@@ -613,7 +630,8 @@ defmodule PhoenixKitAgent.Web.Dock.Panel do
         restore() {
           const state = this.read()
           this.pushEvent("restore", {
-            open: state.open === true,
+            // A close by a script is not in the memory: `apply()` ran, the class tells.
+            open: state.open === true && document.body.classList.contains("pk-dock-open"),
             conversation_uuid: typeof state.conversation_uuid === "string" ? state.conversation_uuid : null
           })
         },

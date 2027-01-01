@@ -291,7 +291,9 @@ and `Web.Markdown`) and the optional chat retention
   turn, told apart by its ref — the host's signal, not a fact about the lock.
   A re-join says nothing until the answer to `restore` (`data-restored`, or
   5 s): the same turn back is no event, so a lost connection never tells the
-  host `done` then `start` for one turn.
+  host `done` then `start` for one turn. `.DockState` tells `pk-agent:close`
+  the same way, from the class `pk-dock-open` leaving `<body>`, not from the
+  button: every way to close is one event.
   Under `pointer-coarse:` every button of the panel is at least 44 px both
   ways (`min-h-11 min-w-11`); a new button gets the same. The compact header's
   show and hide rules are exact opposites
